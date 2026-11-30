@@ -15,6 +15,7 @@
 #include <sstream>
 #include <map>
 #include "../commands/command.hpp"
+#include "../parsing/parsing.hpp"
 
 class Client;
 class Command;

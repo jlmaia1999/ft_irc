@@ -51,3 +51,4 @@ bool parsing::parseLine(const std::string &line, IRCMessage &message) {
 	}
 	return true;
 }
+
