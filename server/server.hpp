@@ -59,4 +59,7 @@ class Server
 		Client *get_client(int client_fd);
 		Client *get_client(std::string nickname);
 		Channel *get_channel(std::string name);
+
+		int run_cmd(IRCMessage line, Client client);
 };
+

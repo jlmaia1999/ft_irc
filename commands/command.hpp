@@ -14,6 +14,7 @@
 #include <sstream>
 #include "../server/server.hpp"
 #include "../client/client.hpp"
+#include "../parsing/parsing.hpp"
 
 class Client;
 class Server;
@@ -25,4 +26,24 @@ class Command
 		Command();
 		virtual ~Command();
 		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
+};
+
+class Privmsg : public Command
+{
+	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};
+
+class Pass : public Command
+{
+	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};
+
+class Nick : public Command
+{
+	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};
+
+class User : public Command
+{
+	void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
