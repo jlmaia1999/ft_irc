@@ -181,8 +181,17 @@ void Server::SignalHandler(int signum)
 	Server::Signal = true;
 }
 
-
 std::string Server::GetHostname()
 {
 	return _hostname;
+}
+
+int Server::run_cmd(IRCMessage line, Client client)
+{
+	std::map<std::string, Command *>::iterator it = _commands.find(line.command);
+	if(it == _commands.end())
+		return 1;
+	else
+		it->second->execute(*this, client, line.params);
+	return 0;
 }
