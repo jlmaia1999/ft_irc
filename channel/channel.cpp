@@ -19,11 +19,19 @@ void Channel::remClient(Client &op_client, Client &client, std::string why) {
 }
 
 Client *Channel::getClient(const std::string &name) {
-	
+	for (std::map<Client *, bool>::iterator it = _clients.begin(); it != _clients.end(); it++)
+		if (it->first->getNickname() == name)
+			return it->first;
+	return NULL;
 }
 
 void Channel::sendData(Client &client, std::string cmd, std::string msg) {
-
+	if (!hasClient(client))
+		return ;
+	std::string data = ":" + client.getFullname() + " " + cmd + " " + _name + " :" + msg + "\r\n";
+	for (std::map<Client *, bool>::iterator it = _clients.begin(); it != _clients.end(); ++it)
+		if (it->first != &client)
+			it->first->addOutput(data);
 }
 
 const std::string &Channel::getTopic() const {
