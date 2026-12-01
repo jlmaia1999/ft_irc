@@ -47,3 +47,8 @@ class User : public Command
 {
 	void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
+
+class Topic : public Command
+{
+	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};

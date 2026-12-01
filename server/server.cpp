@@ -14,6 +14,7 @@ Server::Server(int port, std::string password):
     _commands["NICK"] = new Nick();
     _commands["USER"] = new User();
     // _commands["PRIVMSG"] = new Privmsg();
+	_commands["TOPIC"] = new Topic();
 	}
 
 Server::~Server()

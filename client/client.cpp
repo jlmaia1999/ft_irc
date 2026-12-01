@@ -7,14 +7,14 @@ Client::Client(int socket):
 	_fullname(""),
 	_realname(""),
 	_socket(socket),
+	_Password(false),
 	_userset(false),
 	_nickset(false),
 	_isRegistered(false),
 	_isQuit(false),
 	_isWelcome(false),
 	_input(""),
-	_output(""),
-	_Password(false)
+	_output("")
 {}
 
 Client &Client::operator=(const Client &other)

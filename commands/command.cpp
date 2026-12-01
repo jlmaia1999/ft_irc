@@ -51,3 +51,14 @@ void User::execute(Server &server, Client &client, const std::vector<std::string
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
 }
+
+void Topic::execute(Server &server, Client &client, const std::vector<std::string>& params)
+{
+	Channel *CurrChannel = server.get_channel(params[0]);
+	if (!CurrChannel->hasClient(client))
+	{
+		std::cout << client.getNickname() << " is not in the channel!" << std::endl;
+	}
+	if (params.size() == 1)
+		std::cout << CurrChannel->getTopic() << std::endl;
+}
