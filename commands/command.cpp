@@ -20,6 +20,8 @@ void Pass::execute(Server &server, Client &client, const std::vector<std::string
 		else
 			std::cout << "PASS failed" << std::endl;
 	}
+	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
+		client.setIsRegistered();
 }
 
 void Nick::execute(Server &server, Client &client, const std::vector<std::string>& params)
@@ -32,6 +34,8 @@ void Nick::execute(Server &server, Client &client, const std::vector<std::string
 	}
 	else
 		std::cout << "Nickname already set" << std::endl;
+	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
+		client.setIsRegistered();
 }
 
 void User::execute(Server &server, Client &client, const std::vector<std::string>& params)
@@ -39,9 +43,11 @@ void User::execute(Server &server, Client &client, const std::vector<std::string
 	(void)server;
 	if(!client.getIsRegistered() && !client.getIsWelcome())
 	{
-		client.cmd_user(params[0], params[1], params[3]);
+		client.cmd_user(params[0], params[1], params[2]);
 		std::cout << "USER = " << client.getUsername() << std::endl;
 	}
 	else
 		std::cout << "User already set" << std::endl;
+	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
+		client.setIsRegistered();
 }

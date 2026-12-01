@@ -59,6 +59,7 @@ class Client
 		bool getIsQuit() const;
 		bool getIsWelcome() const;
 		bool getSetNick() const;
+		bool getSetUser() const;
 
 
 		void cmd_nick(std::string nickname);

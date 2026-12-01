@@ -13,7 +13,8 @@ Client::Client(int socket):
 	_isQuit(false),
 	_isWelcome(false),
 	_input(""),
-	_output("")
+	_output(""),
+	_Password(false)
 {}
 
 Client &Client::operator=(const Client &other)
@@ -160,3 +161,7 @@ bool Client::getSetNick() const
 	return _nickset;
 }
 
+bool Client::getSetUser() const
+{
+	return _userset;
+}
