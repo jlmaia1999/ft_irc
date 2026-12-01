@@ -3,6 +3,7 @@ CXX = c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 
 SRCS = main.cpp  parsing/parsing.cpp client/client.cpp server/server.cpp \
+	commands/command.cpp
 
 all: $(NAME)
 

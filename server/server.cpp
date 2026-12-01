@@ -8,7 +8,13 @@ Server::Server(int port, std::string password):
 	_Password(password),
 	_hostname("127.0.0.1"),
 	_clients(),
-	_channels(){}
+	_channels()
+	{
+    _commands["PASS"] = new Pass();
+    _commands["NICK"] = new Nick();
+    _commands["USER"] = new User();
+    // _commands["PRIVMSG"] = new Privmsg();
+	}
 
 Server::~Server()
 {
@@ -22,6 +28,12 @@ void Server::ServerInit()
 	ServerSocket();
 	while (_running)
 	{
+		if (Server::Signal)
+		{
+			std::cout << "Signal received, shutting down server..." << std::endl;
+			_running = false;
+			break;
+		}
 		int res = poll(&_fds[0], _fds.size(), -1);
 
 		if(res == -1)
@@ -96,6 +108,7 @@ void Server::ReceiveNewData(int i)
 	memset(buff, 0, sizeof(buff));
 	int cli_fd = _fds[i].fd;
 	Client *cli = _clients[cli_fd];
+	IRCMessage message;
 
 	ssize_t bytes = recv(_fds[i].fd, buff, sizeof(buff) - 1, 0);
 	if (bytes <= 0)
@@ -115,7 +128,8 @@ void Server::ReceiveNewData(int i)
 	{
 		std::string line = cli->ft_getline();
 		std::cout << "Message from " << cli->getNickname() << ": " << line <<std::endl;
-		//call cmd function
+		parsing::parseLine(line, message);
+		run_cmd(message, cli);
 	}
 	if (cli->getIsQuit())
 		_Quiting.push_back(i);
@@ -186,12 +200,17 @@ std::string Server::GetHostname()
 	return _hostname;
 }
 
-int Server::run_cmd(IRCMessage line, Client client)
+int Server::run_cmd(IRCMessage line, Client* client)
 {
 	std::map<std::string, Command *>::iterator it = _commands.find(line.command);
 	if(it == _commands.end())
 		return 1;
 	else
-		it->second->execute(*this, client, line.params);
+		it->second->execute(*this, *client, line.params);
 	return 0;
+}
+
+std::string Server::getPassword()
+{
+	return _Password;
 }

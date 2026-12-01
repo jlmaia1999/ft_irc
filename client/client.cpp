@@ -39,7 +39,7 @@ void Client::cmd_nick(std::string nickname)
 	_nickset = true;
 }
 
-void Client::cmd_user(std::string username, std::string hostname, std::string realname)
+void Client::cmd_user(std::string username, std::string hostname,std::string realname)
 {
 	_username = username;
 	_hostname = hostname;
@@ -50,6 +50,11 @@ void Client::cmd_user(std::string username, std::string hostname, std::string re
 void Client::setPassword()
 {
 	_Password = true;
+}
+
+bool Client::getPasswordSet() const
+{
+	return _Password;
 }
 
 void Client::setIsRegistered()
@@ -149,3 +154,9 @@ std::string Client::ft_getline()
 	_input.erase(0, i + 2);
 	return line;
 }
+
+bool Client::getSetNick() const
+{
+	return _nickset;
+}
+

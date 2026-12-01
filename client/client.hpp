@@ -54,9 +54,11 @@ class Client
 		std::string getHostname() const;
 		std::string getFullname() const;
 		std::string getRealname() const;
+		bool getPasswordSet() const;
 		bool getIsRegistered() const;
 		bool getIsQuit() const;
 		bool getIsWelcome() const;
+		bool getSetNick() const;
 
 
 		void cmd_nick(std::string nickname);

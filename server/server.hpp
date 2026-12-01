@@ -50,7 +50,6 @@ class Server
 		// void RemoveChannel(Channel &channel);
 		// void RemoveClientChannels(Client &client);
 		// void shutdown();
-		// void cmd_pass(Client &client, const std::vector<std::string>& params);
 		std::string GetHostname();
 
 		static void SignalHandler(int signum);
@@ -60,7 +59,8 @@ class Server
 		Client *get_client(int client_fd);
 		Client *get_client(std::string nickname);
 		Channel *get_channel(std::string name);
+		std::string getPassword();
 
-		int run_cmd(IRCMessage line, Client client);
+		int run_cmd(IRCMessage line, Client* client);
 };
 
