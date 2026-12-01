@@ -30,6 +30,7 @@ class Channel
 		std::string _key;
 		std::map<Client *, bool> _clients;
 		std::vector<Client *> _invited_clients;
+		std::map<char, bool> _modes;
 	public:
 		Channel(Server *server, Client &client, std::string name);
 		void addClient(Client &client);

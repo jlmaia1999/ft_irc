@@ -3,6 +3,11 @@
 Channel::Channel(Server *server, Client &client, std::string name) : _name(name), _hostname(""), _topic(""), _key("") {
 	(void)server;
 	_clients[&client] = true;
+	_modes['i'] = false;
+	_modes['t'] = false;
+	_modes['k'] = false;
+	_modes['o'] = false;
+	_modes['l'] = false;
 }
 
 void Channel::addClient(Client &client) {
