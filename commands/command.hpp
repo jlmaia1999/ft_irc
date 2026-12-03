@@ -22,33 +22,54 @@ class Channel;
 
 class Command
 {
-	public:
-		Command();
-		virtual ~Command();
-		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
+    public:
+        Command(bool regRequired, size_t minParams);
+        virtual ~Command() {}
+        void run(Server &server, Client &client, const std::vector<std::string>& params, const std::string &name);
+    protected:
+        virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
+        //void reply(Server &server, Client &client, const std::string &code, const std::string &arg, const std::string &text);
+    private:
+        bool   reg_required;
+        size_t min_params;
 };
 
 class Privmsg : public Command
-{
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+{	
+	public:
+		Privmsg() : Command(true , 1) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class Pass : public Command
-{
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+{	
+	public:
+		Pass() : Command(false, 1) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class Nick : public Command
-{
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+{	
+	public:
+		Nick() : Command(false , 1) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class User : public Command
-{
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+{	
+	public:
+		User() : Command(false , 4) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class Topic : public Command
 {
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+    public:
+        Topic() : Command(true, 1) {}
+    protected:
+        void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };

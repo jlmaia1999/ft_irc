@@ -1,6 +1,6 @@
 #include "command.hpp"
 
-Command::Command(){
+Command::Command(bool regRequired, size_t minParams) : reg_required(regRequired), min_params(minParams){
 
 }
 
@@ -8,6 +8,13 @@ Command::~Command(){
 
 }
 
+void Command::run(Server &server, Client &client, const std::vector<std::string>& params, const std::string &name){
+    if (reg_required && !client.getIsRegistered())
+        return ;//reply(server, client, "451", name, "You have not registered");
+    if (params.size() < min_params)
+        return ;//reply(server, client, "461", name, "Not enough parameters");
+    execute(server, client, params);
+}
 void Pass::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
 	if (!client.getIsRegistered() && !client.getPasswordSet())
