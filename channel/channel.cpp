@@ -62,3 +62,19 @@ bool Channel::isOperator(Client &client) const {
 bool Channel::isEmpty() const {
 	return _clients.empty();
 }
+
+void Channel::broadcast(const std::string &message)
+{
+	for (std::map<Client *, bool>::iterator it = _clients.begin(); it != _clients.end(); ++it)
+		it->first->addOutput(message);
+}
+
+bool Channel::requiresKey() const
+{
+	return _modes.find('k')->second;
+}
+
+bool Channel::hasValidKey(const std::string &key) const
+{
+	return _key == key;
+}

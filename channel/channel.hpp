@@ -42,4 +42,7 @@ class Channel
 		bool hasClient(Client &client) const;
 		bool isOperator(Client &client) const;
 		bool isEmpty() const;
+		void broadcast(const std::string &message);
+		bool requiresKey() const;
+		bool hasValidKey(const std::string &key) const;
 };

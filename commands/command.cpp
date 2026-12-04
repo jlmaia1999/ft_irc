@@ -10,11 +10,11 @@ Command::~Command(){
 }
 
 void Command::run(Server &server, Client &client, const std::vector<std::string>& params){
-    if (_reg_required && !client.getIsRegistered())
-        return ;//reply(server, client, "451", _name, "You have not registered");
-    if (params.size() < _min_params)
-        return ;//reply(server, client, "461", _name, "Not enough parameters");
-    execute(server, client, params);
+	if (_reg_required && !client.getIsRegistered())
+		return ;//reply(server, client, "451", _name, "You have not registered");
+	if (params.size() < _min_params)
+		return ;//reply(server, client, "461", _name, "Not enough parameters");
+	execute(server, client, params);
 }
 void Pass::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
@@ -58,6 +58,34 @@ void User::execute(Server &server, Client &client, const std::vector<std::string
 		std::cout << "User already set" << std::endl;
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
+}
+
+void Join::execute(Server &server, Client &client, const std::vector<std::string> &params) {
+	const std::string &channelName = params[0];
+	if (channelName.empty() || (channelName[0] != '#' && channelName[0] != '&'))
+		return ;
+	Channel *channel = server.get_channel(channelName);
+	if (channel && channel->requiresKey()) {
+		if (params.size() < 2 || !channel->hasValidKey(params[1])) {
+			client.addOutput(":" + server.GetHostname() + " 475 "
+				+ client.getNickname() + " " + channelName
+				+ " :Cannot join channel (+k)\r\n");
+			return;
+		}
+	}
+	if (channel && channel->hasClient(client))
+		return ;
+	if (!channel) {
+
+		channel = server.create_channel(channelName, client);
+		std::cout << "create channel" << std::endl;
+	}
+	else {
+		channel->addClient(client);
+		std::cout << "joined channel" << std::endl;
+	}
+	std::string msg = ":" + client.getFullname() + " JOIN " + channelName + "\r\n";
+	channel->broadcast(msg);
 }
 
 void Topic::execute(Server &server, Client &client, const std::vector<std::string>& params)

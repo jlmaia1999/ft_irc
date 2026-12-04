@@ -10,10 +10,11 @@ Server::Server(int port, std::string password):
 	_clients(),
 	_channels()
 	{
-    _commands["PASS"] = new Pass();
-    _commands["NICK"] = new Nick();
-    _commands["USER"] = new User();
-    // _commands["PRIVMSG"] = new Privmsg();
+	_commands["PASS"] = new Pass();
+	_commands["NICK"] = new Nick();
+	_commands["USER"] = new User();
+	// _commands["PRIVMSG"] = new Privmsg();
+	_commands["JOIN"] = new Join();
 	_commands["TOPIC"] = new Topic();
 	}
 
@@ -218,8 +219,14 @@ std::string Server::getPassword()
 
 Channel *Server::get_channel(std::string name)
 {
-	std::map<std::string, Channel &>::iterator it = _channels.find(name);
+	std::map<std::string, Channel *>::iterator it = _channels.find(name);
 	if (it == _channels.end())
 		return NULL;
-	return &(it->second);
+	return (it->second);
+}
+
+Channel *Server::create_channel(const std::string &name, Client &client) {
+	Channel *channel = new Channel(this, client, name);
+	_channels[name] = channel;
+	return channel;
 }

@@ -22,23 +22,31 @@ class Channel;
 
 class Command
 {
-    public:
-        Command(std::string name, bool regRequired, size_t minParams);
-        virtual ~Command();
-        void run(Server &server, Client &client, const std::vector<std::string>& params);
-    protected:
-        virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
-        //void reply(Server &server, Client &client, const std::string &code, const std::string &arg, const std::string &text);
-    private:
+	public:
+		Command(std::string name, bool regRequired, size_t minParams);
+		virtual ~Command();
+		void run(Server &server, Client &client, const std::vector<std::string>& params);
+	protected:
+		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
+		//void reply(Server &server, Client &client, const std::string &code, const std::string &arg, const std::string &text);
+	private:
 		std::string _name;
-        bool   _reg_required;
-        size_t _min_params;
+		bool   _reg_required;
+		size_t _min_params;
+};
+
+class Join : public Command
+{
+	public:
+		Join() : Command("JOIN", true, 1) {}
+	private:
+		void execute(Server &server, Client &client, const std::vector<std::string> &params);
 };
 
 class Privmsg : public Command
 {	
 	public:
-		Privmsg() : Command("PRIVMSG", true , 1) {}
+		Privmsg() : Command("PRIVMSG", true , 2) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
@@ -46,7 +54,7 @@ class Privmsg : public Command
 class Pass : public Command
 {	
 	public:
-		Pass() : Command("PASS", false, 2) {}
+		Pass() : Command("PASS", false, 1) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
@@ -54,7 +62,7 @@ class Pass : public Command
 class Nick : public Command
 {	
 	public:
-		Nick() : Command("NICK", false , 2) {}
+		Nick() : Command("NICK", false , 1) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
@@ -62,15 +70,15 @@ class Nick : public Command
 class User : public Command
 {	
 	public:
-		User() : Command("USER", false , 5) {}
+		User() : Command("USER", false , 4) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class Topic : public Command
 {
-    public:
-        Topic() : Command("TOPIC", true, 1) {}
-    protected:
-        void execute(Server &server, Client &client, const std::vector<std::string>& params);
+	public:
+		Topic() : Command("TOPIC", true, 0) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };

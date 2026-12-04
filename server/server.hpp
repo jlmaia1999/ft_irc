@@ -32,7 +32,7 @@ class Server
 		std::vector<struct pollfd> _fds;
 		std::map<int, Client*> _clients;
 		std::vector<int> _Quiting;
-		std::map<std::string, Channel &> _channels;
+		std::map<std::string, Channel *> _channels;
 		std::map<std::string, Command *> _commands;
 
 		static bool Signal;
@@ -51,6 +51,7 @@ class Server
 		// void RemoveClientChannels(Client &client);
 		// void shutdown();
 		std::string GetHostname();
+		Channel *create_channel(const std::string &name, Client &client);
 
 		static void SignalHandler(int signum);
 		void CloseFds();
