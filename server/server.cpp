@@ -207,7 +207,7 @@ int Server::run_cmd(IRCMessage line, Client* client)
 	if(it == _commands.end())
 		return 1;
 	else
-		it->second->execute(*this, *client, line.params);
+		it->second->run(*this, *client, line.params);
 	return 0;
 }
 
