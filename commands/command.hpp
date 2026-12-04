@@ -22,33 +22,55 @@ class Channel;
 
 class Command
 {
-	public:
-		Command();
-		virtual ~Command();
-		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
+    public:
+        Command(std::string name, bool regRequired, size_t minParams);
+        virtual ~Command();
+        void run(Server &server, Client &client, const std::vector<std::string>& params);
+    protected:
+        virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
+        //void reply(Server &server, Client &client, const std::string &code, const std::string &arg, const std::string &text);
+    private:
+		std::string _name;
+        bool   _reg_required;
+        size_t _min_params;
 };
 
 class Privmsg : public Command
-{
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+{	
+	public:
+		Privmsg() : Command("PRIVMSG", true , 1) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class Pass : public Command
-{
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+{	
+	public:
+		Pass() : Command("PASS", false, 2) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class Nick : public Command
-{
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+{	
+	public:
+		Nick() : Command("NICK", false , 2) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class User : public Command
-{
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+{	
+	public:
+		User() : Command("USER", false , 5) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
 class Topic : public Command
 {
-	void execute(Server &server, Client &client, const std::vector<std::string>& params);
+    public:
+        Topic() : Command("TOPIC", true, 1) {}
+    protected:
+        void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
