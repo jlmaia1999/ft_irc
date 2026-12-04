@@ -215,3 +215,11 @@ std::string Server::getPassword()
 {
 	return _Password;
 }
+
+Channel *Server::get_channel(std::string name)
+{
+	std::map<std::string, Channel &>::iterator it = _channels.find(name);
+	if (it == _channels.end())
+		return NULL;
+	return &(it->second);
+}
