@@ -70,7 +70,7 @@ class Nick : public Command
 class User : public Command
 {	
 	public:
-		User() : Command("USER", false , 4) {}
+		User() : Command("USER", false , 3) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
