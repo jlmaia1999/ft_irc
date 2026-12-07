@@ -10,16 +10,20 @@ Command::~Command(){
 }
 
 void Command::run(Server &server, Client &client, const std::vector<std::string>& params){
-	if (_reg_required && !client.getIsRegistered())
-		return ;//reply(server, client, "451", _name, "You have not registered");
-	if (params.size() < _min_params)
-		return ;//reply(server, client, "461", _name, "Not enough parameters");
+	if (_reg_required && !client.getIsRegistered()) {
+		reply(server, client, "451", "You have not registered", _name);
+		return ;
+	}
+	if (params.size() < _min_params) {
+		reply(server, client, "461", "Not enough parameters", _name);
+		return ;
+	}
 	execute(server, client, params);
 }
 
 void Command::reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg)
 {
-	std::string message = ":" + server.GetHostname() + " " + code + " " + client.getNickname() + " :";
+	std::string message = ":" + server.GetHostname() + " " + code + " " + client.getNickname();
 	if (!arg.empty())
 		message += " " + arg;
 	message += " :" + text + "\r\n";
@@ -87,21 +91,20 @@ void User::execute(Server &server, Client &client, const std::vector<std::string
 
 void Join::execute(Server &server, Client &client, const std::vector<std::string> &params) {
 	const std::string &channelName = params[0];
-	if (channelName.empty() || (channelName[0] != '#' && channelName[0] != '&'))
+	if (channelName.empty() || (channelName[0] != '#' && channelName[0] != '&')) {
+		reply(server, client, "403", "No such channel", channelName);
 		return ;
+	}
 	Channel *channel = server.get_channel(channelName);
 	if (channel && channel->requiresKey()) {
 		if (params.size() < 2 || !channel->hasValidKey(params[1])) {
-			client.addOutput(":" + server.GetHostname() + " 475 "
-				+ client.getNickname() + " " + channelName
-				+ " :Cannot join channel (+k)\r\n");
+			reply(server, client, "475", "Cannot join channel (+k)", channelName);
 			return;
 		}
 	}
 	if (channel && channel->hasClient(client))
 		return ;
 	if (!channel) {
-
 		channel = server.create_channel(channelName, client);
 		std::cout << "create channel" << std::endl;
 	}
@@ -117,19 +120,17 @@ void Privmsg::execute(Server &server, Client &client, const std::vector<std::str
 	const std::string &target = params[0];
 	const std::string &text = params[1];
 	if (text.empty()) {
-		client.addOutput(":" + server.GetHostname() + " 412 " + client.getNickname() + " :No text to send\r\n");
+		reply(server, client, "412", "No text to send");
 		return;
 	}
 	if (!target.empty() && (target[0] == '#' || target[0] == '&')) {
 		Channel *channel = server.get_channel(target);
 		if (!channel) {
-			client.addOutput(":" + server.GetHostname() + " 401 " + client.getNickname() + " " + target
-				+ " :No such nick/channel\r\n");
+			reply(server, client, "401", "No such nick/channel", target);
 			return;
 		}
 		if (!channel->hasClient(client)) {
-			client.addOutput(":" + server.GetHostname() + " 404 " + client.getNickname() + " " + target
-				+ " :Cannot send to channel\r\n");
+			reply(server, client, "404", "Cannot send to channel", target);
 			return;
 		}
 		channel->sendData(client, "PRIVMSG", text);
@@ -137,8 +138,7 @@ void Privmsg::execute(Server &server, Client &client, const std::vector<std::str
 	}
 	Client *recipient = server.get_client(target);
 	if (!recipient) {
-		client.addOutput(":" + server.GetHostname() + " 401 " + client.getNickname() + " " + target
-			+ " :No such nick/channel\r\n");
+		reply(server, client, "401", "No such nick/channel", target);
 		return;
 	}
 	recipient->addOutput(":" + client.getFullname() + " PRIVMSG " + target + " :" + text + "\r\n");
