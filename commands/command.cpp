@@ -146,11 +146,25 @@ void Privmsg::execute(Server &server, Client &client, const std::vector<std::str
 
 void Topic::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
-	Channel *CurrChannel = server.get_channel(params[0]);
-	if (!CurrChannel->hasClient(client))
-	{
-		std::cout << client.getNickname() << " is not in the channel!" << std::endl;
+	Channel *chan = server.get_channel(params[0]);
+	if (chan == NULL)
+	{ 
+		reply(server, client, "403", "No such channel", params[0]);
+		return; 
 	}
 	if (params.size() == 1)
-		std::cout << CurrChannel->getTopic() << std::endl;
+	{
+		std::string topic = chan->getTopic();
+		if (topic.empty())
+			reply(server, client, "331", "No topic is set", chan->getName());
+		else
+			reply(server, client, "332", chan->getTopic(), chan->getName());
+	}
+	if (params.size() > 1)
+	{
+		if (!chan->hasClient(client))
+			reply(server, client, "442", "You're not on that channel", chan->getName());
+		else if (chan->getMode('t') && !chan->isOperator(client))
+			reply(server, client, "482", "You're not a channel operator", chan->getName());
+	}
 }

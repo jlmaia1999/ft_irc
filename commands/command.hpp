@@ -27,10 +27,10 @@ class Command
 		virtual ~Command();
 		void run(Server &server, Client &client, const std::vector<std::string>& params);
 	protected:
+		std::string _name;
 		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
 		void reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg = "");
 	private:
-		std::string _name;
 		bool   _reg_required;
 		size_t _min_params;
 };
@@ -78,7 +78,7 @@ class User : public Command
 class Topic : public Command
 {
 	public:
-		Topic() : Command("TOPIC", true, 0) {}
+		Topic() : Command("TOPIC", true, 1) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };

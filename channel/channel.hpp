@@ -45,4 +45,6 @@ class Channel
 		void broadcast(const std::string &message);
 		bool requiresKey() const;
 		bool hasValidKey(const std::string &key) const;
+		std::string getName() const;
+		bool getMode(char mode) const;
 };

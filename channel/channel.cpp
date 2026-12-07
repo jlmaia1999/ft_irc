@@ -78,3 +78,13 @@ bool Channel::hasValidKey(const std::string &key) const
 {
 	return _key == key;
 }
+
+std::string Channel::getName() const
+{
+	return _name;
+}
+
+bool Channel::getMode(char mode) const
+{
+	return _modes.find('t')->second;
+}
