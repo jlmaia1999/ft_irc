@@ -33,7 +33,7 @@ class Channel
 		std::map<char, bool> _modes;
 	public:
 		Channel(Server *server, Client &client, std::string name);
-		void addClient(Client &client);
+		void addClient(Client &client, bool isOp);
 		void remClient(Client &op_client, Client &client, std::string why);
 		Client *getClient(const std::string &name);
 		void sendData(Client &client, std::string cmd, std::string msg);

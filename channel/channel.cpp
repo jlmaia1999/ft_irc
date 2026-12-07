@@ -10,9 +10,9 @@ Channel::Channel(Server *server, Client &client, std::string name) : _name(name)
 	_modes['l'] = false;
 }
 
-void Channel::addClient(Client &client) {
+void Channel::addClient(Client &client, bool isOp) {
 	if (!hasClient(client))
-		_clients[&client] = false;
+		_clients[&client] = isOp;
 }
 
 void Channel::remClient(Client &op_client, Client &client, std::string why) {

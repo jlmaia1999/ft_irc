@@ -30,6 +30,8 @@ void Pass::execute(Server &server, Client &client, const std::vector<std::string
 	}
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
+	if (client.getIsRegistered())
+		client.setIsWelcome();
 }
 
 void Nick::execute(Server &server, Client &client, const std::vector<std::string>& params)
@@ -44,6 +46,8 @@ void Nick::execute(Server &server, Client &client, const std::vector<std::string
 		std::cout << "Nickname already set" << std::endl;
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
+	if (client.getIsRegistered())
+		client.setIsWelcome();
 }
 
 void User::execute(Server &server, Client &client, const std::vector<std::string>& params)
@@ -58,6 +62,8 @@ void User::execute(Server &server, Client &client, const std::vector<std::string
 		std::cout << "User already set" << std::endl;
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
+	if (client.getIsRegistered())
+		client.setIsWelcome();
 }
 
 void Join::execute(Server &server, Client &client, const std::vector<std::string> &params) {
@@ -81,7 +87,7 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 		std::cout << "create channel" << std::endl;
 	}
 	else {
-		channel->addClient(client);
+		channel->addClient(client, false);
 		std::cout << "joined channel" << std::endl;
 	}
 	std::string msg = ":" + client.getFullname() + " JOIN " + channelName + "\r\n";

@@ -133,6 +133,11 @@ void Server::ReceiveNewData(int i)
 		parsing::parseLine(line, message);
 		run_cmd(message, cli);
 	}
+	for (size_t pollIndex = 1; pollIndex < _fds.size(); ++pollIndex) {
+		std::map<int, Client *>::iterator clientIt = _clients.find(_fds[pollIndex].fd);
+		if (clientIt != _clients.end() && clientIt->second->pendOutput())
+			_fds[pollIndex].events |= POLLOUT;
+	}
 	if (cli->getIsQuit())
 		_Quiting.push_back(i);
 }
