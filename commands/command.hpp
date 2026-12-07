@@ -28,7 +28,7 @@ class Command
 		void run(Server &server, Client &client, const std::vector<std::string>& params);
 	protected:
 		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
-		//void reply(Server &server, Client &client, const std::string &code, const std::string &arg, const std::string &text);
+		void reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg = "");
 	private:
 		std::string _name;
 		bool   _reg_required;

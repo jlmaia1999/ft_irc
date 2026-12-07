@@ -16,6 +16,16 @@ void Command::run(Server &server, Client &client, const std::vector<std::string>
 		return ;//reply(server, client, "461", _name, "Not enough parameters");
 	execute(server, client, params);
 }
+
+void Command::reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg = "")
+{
+	std::string message = ":" + server.GetHostname() + " " + code + " " + client.getNickname() + " :";
+	if (!arg.empty())
+		message += " " + arg;
+	message += " :" + text + "\r\n";
+	client.addOutput(message);
+}
+
 void Pass::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
 	if (!client.getIsRegistered() && !client.getPasswordSet())
@@ -26,12 +36,15 @@ void Pass::execute(Server &server, Client &client, const std::vector<std::string
 			std::cout << "Pass" <<std::endl;
 		}
 		else
-			std::cout << "PASS failed" << std::endl;
+			reply(server, client, "464", "password incorrect");
 	}
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
 	if (client.getIsRegistered())
+	{
 		client.setIsWelcome();
+		reply(server, client, "001", "Welcome to the IRC server");
+	}
 }
 
 void Nick::execute(Server &server, Client &client, const std::vector<std::string>& params)
@@ -47,7 +60,10 @@ void Nick::execute(Server &server, Client &client, const std::vector<std::string
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
 	if (client.getIsRegistered())
+	{
 		client.setIsWelcome();
+		reply(server, client, "001", "Welcome to the IRC server");
+	}
 }
 
 void User::execute(Server &server, Client &client, const std::vector<std::string>& params)
@@ -63,7 +79,10 @@ void User::execute(Server &server, Client &client, const std::vector<std::string
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
 	if (client.getIsRegistered())
+	{
 		client.setIsWelcome();
+		reply(server, client, "001", "Welcome to the IRC server");
+	}
 }
 
 void Join::execute(Server &server, Client &client, const std::vector<std::string> &params) {
