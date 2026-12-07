@@ -17,7 +17,7 @@ void Command::run(Server &server, Client &client, const std::vector<std::string>
 	execute(server, client, params);
 }
 
-void Command::reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg = "")
+void Command::reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg)
 {
 	std::string message = ":" + server.GetHostname() + " " + code + " " + client.getNickname() + " :";
 	if (!arg.empty())
