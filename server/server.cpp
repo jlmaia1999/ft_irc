@@ -181,14 +181,64 @@ void Server::AcceptNewClient()
 
 void Server::RemoveData(int i)
 {
-	(void)i;
-	std::cout << "Data removed" << std::endl;
+	if (i <= 0 || static_cast<size_t>(i) >= _fds.size())
+		return;
+	int fd = _fds[i].fd;
+	std::map<int, Client *>::iterator it = _clients.find(fd);
+	if (it != _clients.end())
+	{
+		Client *client = it->second;
+		std::map<std::string, Channel *>::iterator channelIt = _channels.begin();
+		while (channelIt != _channels.end())
+		{
+			Channel *channel = channelIt->second;
+			channel->remClient(*client, *client, "Client disconnected");
+			if (channel->isEmpty())
+			{
+				delete channel;
+				_channels.erase(channelIt++);
+			}
+			else
+				++channelIt;
+		}
+		delete client;
+		_clients.erase(it);
+	}
+	else
+		close(fd);
+	_fds.erase(_fds.begin() + i);
 }
 
 void Server::SendData(int i)
 {
-	(void)i;
-	std::cout << "Data sent"<< std::endl;
+	if (i <= 0 || static_cast<size_t>(i) >= _fds.size())
+		return ;
+	int fd = _fds[i].fd;
+	std::map<int, Client*>::iterator it = _clients.find(fd);
+	if (it == _clients.end())
+	{
+		RemoveData(i);
+		return ;
+	}
+	Client *client = it->second;
+	const std::string &output = client->getOutput();
+	if (output.empty())
+	{
+		_fds[i].events &= ~POLLOUT;
+		return ;
+	}
+	ssize_t bytes = send(fd, output.c_str(), output.size(), MSG_NOSIGNAL);
+	if (bytes > 0)
+	{
+		client->RemoveOutput(static_cast<std::string::size_type>(bytes));
+		if (!client->pendOutput())
+			_fds[i].events &= ~POLLOUT;
+		return;
+	}
+	if (bytes == -1 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
+		return;
+	if (bytes == -1)
+		RemoveData(i);
 }
 
 void Server::SignalHandler(int signum)
