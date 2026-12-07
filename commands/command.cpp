@@ -88,6 +88,37 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 	channel->broadcast(msg);
 }
 
+void Privmsg::execute(Server &server, Client &client, const std::vector<std::string> &params) {
+	const std::string &target = params[0];
+	const std::string &text = params[1];
+	if (text.empty()) {
+		client.addOutput(":" + server.GetHostname() + " 412 " + client.getNickname() + " :No text to send\r\n");
+		return;
+	}
+	if (!target.empty() && (target[0] == '#' || target[0] == '&')) {
+		Channel *channel = server.get_channel(target);
+		if (!channel) {
+			client.addOutput(":" + server.GetHostname() + " 401 " + client.getNickname() + " " + target
+				+ " :No such nick/channel\r\n");
+			return;
+		}
+		if (!channel->hasClient(client)) {
+			client.addOutput(":" + server.GetHostname() + " 404 " + client.getNickname() + " " + target
+				+ " :Cannot send to channel\r\n");
+			return;
+		}
+		channel->sendData(client, "PRIVMSG", text);
+		return;
+	}
+	Client *recipient = server.get_client(target);
+	if (!recipient) {
+		client.addOutput(":" + server.GetHostname() + " 401 " + client.getNickname() + " " + target
+			+ " :No such nick/channel\r\n");
+		return;
+	}
+	recipient->addOutput(":" + client.getFullname() + " PRIVMSG " + target + " :" + text + "\r\n");
+}
+
 void Topic::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
 	Channel *CurrChannel = server.get_channel(params[0]);

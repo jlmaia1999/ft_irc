@@ -13,7 +13,7 @@ Server::Server(int port, std::string password):
 	_commands["PASS"] = new Pass();
 	_commands["NICK"] = new Nick();
 	_commands["USER"] = new User();
-	// _commands["PRIVMSG"] = new Privmsg();
+	_commands["PRIVMSG"] = new Privmsg();
 	_commands["JOIN"] = new Join();
 	_commands["TOPIC"] = new Topic();
 	}
@@ -229,4 +229,11 @@ Channel *Server::create_channel(const std::string &name, Client &client) {
 	Channel *channel = new Channel(this, client, name);
 	_channels[name] = channel;
 	return channel;
+}
+
+Client *Server::get_client(std::string nickname) {
+	for (std::map<int, Client *>::iterator it = _clients.begin(); it != _clients.end(); it++)
+		if (it->second && it->second->getNickname() == nickname)
+			return it->second;
+	return NULL;
 }
