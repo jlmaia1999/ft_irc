@@ -26,10 +26,12 @@ class Command
 		Command(std::string name, bool regRequired, size_t minParams);
 		virtual ~Command();
 		void run(Server &server, Client &client, const std::vector<std::string>& params);
+		
 	protected:
 		std::string _name;
 		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
 		void reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg = "");
+		void welcome_helper(Server &server, Client &client);
 	private:
 		bool   _reg_required;
 		size_t _min_params;

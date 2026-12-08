@@ -16,6 +16,10 @@ Server::Server(int port, std::string password):
 	_commands["PRIVMSG"] = new Privmsg();
 	_commands["JOIN"] = new Join();
 	_commands["TOPIC"] = new Topic();
+
+	time_t t = time(NULL);
+	_date = ctime(&t);
+	_date.erase(_date.size() - 1);
 	}
 
 Server::~Server()
@@ -291,4 +295,9 @@ Client *Server::get_client(std::string nickname) {
 		if (it->second && it->second->getNickname() == nickname)
 			return it->second;
 	return NULL;
+}
+
+std::string Server::getDate() const
+{
+	return _date;
 }

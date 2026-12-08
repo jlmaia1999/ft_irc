@@ -30,6 +30,15 @@ void Command::reply(Server &server, Client &client, const std::string &code, con
 	client.addOutput(message);
 }
 
+void Command::welcome_helper(Server &server, Client &client)
+{
+	const std::string hostname = server.GetHostname();
+	reply(server, client, "001", "Welcome to " + hostname);
+	reply(server, client, "002", "Your host is " + hostname + ", running version ft_irc");
+	reply(server, client, "003", "This server was created " + server.getDate());
+	client.addOutput(":" + hostname + " 004 " + client.getNickname() + " " + hostname + " ft_irc * itkol\r\n");
+}
+
 void Pass::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
 	if (!client.getIsRegistered() && !client.getPasswordSet())
@@ -47,7 +56,7 @@ void Pass::execute(Server &server, Client &client, const std::vector<std::string
 	if (client.getIsRegistered())
 	{
 		client.setIsWelcome();
-		reply(server, client, "001", "Welcome to the IRC server");
+		welcome_helper(server, client);
 	}
 }
 
@@ -66,7 +75,7 @@ void Nick::execute(Server &server, Client &client, const std::vector<std::string
 	if (client.getIsRegistered())
 	{
 		client.setIsWelcome();
-		reply(server, client, "001", "Welcome to the IRC server");
+		welcome_helper(server, client);
 	}
 }
 
@@ -85,7 +94,7 @@ void User::execute(Server &server, Client &client, const std::vector<std::string
 	if (client.getIsRegistered())
 	{
 		client.setIsWelcome();
-		reply(server, client, "001", "Welcome to the IRC server");
+		welcome_helper(server, client);
 	}
 }
 
@@ -112,8 +121,11 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 		channel->addClient(client, false);
 		std::cout << "joined channel" << std::endl;
 	}
+	std::string names = channel->getNames();
 	std::string msg = ":" + client.getFullname() + " JOIN " + channelName + "\r\n";
 	channel->broadcast(msg);
+	reply(server, client, "353", names, "= " + channelName);
+	reply(server, client, "366", "End of /NAMES list", channelName);
 }
 
 void Privmsg::execute(Server &server, Client &client, const std::vector<std::string> &params) {

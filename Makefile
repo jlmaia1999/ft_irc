@@ -1,4 +1,4 @@
-NAME    = ft_irc
+NAME    = ircserv
 SRC     = main.cpp parsing/parsing.cpp channel/channel.cpp client/client.cpp server/server.cpp \
           commands/command.cpp
 CXX     = c++

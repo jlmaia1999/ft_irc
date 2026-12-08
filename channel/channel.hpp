@@ -47,4 +47,5 @@ class Channel
 		bool hasValidKey(const std::string &key) const;
 		std::string getName() const;
 		bool getMode(char mode) const;
+		std::string getNames() const;
 };

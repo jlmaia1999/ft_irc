@@ -86,5 +86,20 @@ std::string Channel::getName() const
 
 bool Channel::getMode(char mode) const
 {
-	return _modes.find('t')->second;
+	return _modes.find(mode)->second;
+}
+
+std::string Channel::getNames() const
+{
+	std::string names;
+	for (std::map<Client *, bool>::const_iterator it = _clients.begin();
+			it != _clients.end(); ++it)
+	{
+		if (!names.empty())
+			names += " ";
+		if (it->second)
+			names += "@";
+		names += it->first->getNickname();
+	}
+	return names;
 }

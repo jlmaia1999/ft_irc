@@ -34,6 +34,7 @@ class Server
 		std::vector<int> _Quiting;
 		std::map<std::string, Channel *> _channels;
 		std::map<std::string, Command *> _commands;
+		std::string _date;
 
 		static bool Signal;
 
@@ -63,5 +64,6 @@ class Server
 		std::string getPassword();
 
 		int run_cmd(IRCMessage line, Client* client);
+		std::string getDate() const;
 };
 
