@@ -31,6 +31,7 @@ class Command
 		std::string _name;
 		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
 		void reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg = "");
+		std::string makeMsg(const Client &from, const std::string &params = "", const std::string &trailing = "", bool hasTrailing = false);
 		void welcome_helper(Server &server, Client &client);
 	private:
 		bool   _reg_required;

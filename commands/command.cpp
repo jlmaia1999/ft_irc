@@ -30,6 +30,16 @@ void Command::reply(Server &server, Client &client, const std::string &code, con
 	client.addOutput(message);
 }
 
+std::string Command::makeMsg(const Client &from, const std::string &params, const std::string &trailing, bool hasTrailing)
+{
+	std::string s = ":" + from.getFullname() + " " + _name;
+	if (!params.empty())
+		s += " " + params;
+	if (hasTrailing)
+		s += " :" + trailing;
+	return s + "\r\n";
+}
+
 void Command::welcome_helper(Server &server, Client &client)
 {
 	const std::string hostname = server.GetHostname();
@@ -160,7 +170,7 @@ void Topic::execute(Server &server, Client &client, const std::vector<std::strin
 {
 	Channel *chan = server.get_channel(params[0]);
 	if (chan == NULL)
-	{ 
+	{
 		reply(server, client, "403", "No such channel", params[0]);
 		return; 
 	}
@@ -178,5 +188,10 @@ void Topic::execute(Server &server, Client &client, const std::vector<std::strin
 			reply(server, client, "442", "You're not on that channel", chan->getName());
 		else if (chan->getMode('t') && !chan->isOperator(client))
 			reply(server, client, "482", "You're not a channel operator", chan->getName());
+		else
+		{
+			chan->setTopic(params[1]);
+			chan->broadcast(makeMsg(client, params[0], params[1], true));
+		}
 	}
 }

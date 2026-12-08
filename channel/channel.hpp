@@ -38,7 +38,7 @@ class Channel
 		Client *getClient(const std::string &name);
 		void sendData(Client &client, std::string cmd, std::string msg);
 		const std::string &getTopic() const;
-		void setTopic(Client &client, std::string topic);
+		void setTopic(std::string topic);
 		bool hasClient(Client &client) const;
 		bool isOperator(Client &client) const;
 		bool isEmpty() const;

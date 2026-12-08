@@ -43,9 +43,8 @@ const std::string &Channel::getTopic() const {
 	return _topic;
 }
 
-void Channel::setTopic(Client &client, std::string topic) {
-	if (isOperator(client))
-		_topic = topic;
+void Channel::setTopic(std::string topic) {
+	_topic = topic;
 }
 
 bool Channel::hasClient(Client &client) const {
