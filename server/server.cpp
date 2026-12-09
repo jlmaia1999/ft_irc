@@ -16,6 +16,7 @@ Server::Server(int port, std::string password):
 	_commands["PRIVMSG"] = new Privmsg();
 	_commands["JOIN"] = new Join();
 	_commands["TOPIC"] = new Topic();
+	_commands["KICK"] = new Kick();
 
 	time_t t = time(NULL);
 	_date = ctime(&t);

@@ -85,3 +85,11 @@ class Topic : public Command
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
+
+class Kick : public Command
+{
+	public:
+		Kick() : Command("KICK", true, 2) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};

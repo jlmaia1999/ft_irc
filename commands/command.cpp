@@ -195,3 +195,24 @@ void Topic::execute(Server &server, Client &client, const std::vector<std::strin
 		}
 	}
 }
+
+void Kick::execute(Server &server, Client &client, const std::vector<std::string>& params)
+{
+	Channel *chan = server.get_channel(params[0]);
+	if (chan == NULL)
+		return(reply(server, client, "403", "No such channel", params[0])); 
+	if (!chan->hasClient(client))
+		return(reply(server, client, "442", "You're not on that channel", chan->getName()));
+	if (!chan->isOperator(client))
+		return(reply(server, client, "482", "You're not a channel operator", chan->getName()));
+	Client *cli = server.get_client(params[1]);
+	if (cli == NULL)
+		return(reply(server, client, "401", "No such nick", params[1]));
+	if (!chan->hasClient(*cli))
+		return(reply(server, client, "441", "Target is not in channel", cli->getNickname() + " " + chan->getName()));
+	if (params.size() == 2)
+		chan->broadcast(makeMsg(client, params[0] + " " + params[1], client.getNickname(), true));
+	else
+		chan->broadcast(makeMsg(client, params[0] + " " + params[1], params[2], true));
+	//cli.part();
+}
