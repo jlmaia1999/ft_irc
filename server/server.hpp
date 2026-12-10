@@ -1,7 +1,8 @@
 #pragma once
 
 #include <iostream>
-#include <vector> 
+#include <vector>
+#include <algorithm>
 #include <cstring>
 #include <sys/socket.h> 
 #include <sys/types.h> 

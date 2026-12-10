@@ -121,6 +121,10 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 			return;
 		}
 	}
+
+	bool isInv = channel && channel->isInvited(client);
+	if (channel && channel->getMode('i') && !isInv)
+		return(reply(server, client, "473", "Cannot join channel (+i)", channelName));
 	if (channel && channel->hasClient(client))
 		return ;
 	if (!channel) {
@@ -128,6 +132,8 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 		std::cout << "create channel" << std::endl;
 	}
 	else {
+		if (isInv)
+			channel->remInvClient(client);
 		channel->addClient(client, false);
 		std::cout << "joined channel" << std::endl;
 	}
@@ -215,4 +221,23 @@ void Kick::execute(Server &server, Client &client, const std::vector<std::string
 	else
 		chan->broadcast(makeMsg(client, params[0] + " " + params[1], params[2], true));
 	//cli.part();
+}
+
+void Invite::execute(Server &server, Client &client, const std::vector<std::string>& params)
+{
+	Channel *chan = server.get_channel(params[0]);
+	if (chan == NULL)
+		return;
+	if (!chan->hasClient(client))
+		return(reply(server, client, "442", "You're not on that channel", chan->getName()));
+	if (chan->getMode('i') == true && !chan->isOperator(client))
+		return(reply(server, client, "482", "You're not a channel operator", chan->getName()));
+	Client *cli = server.get_client(params[1]);
+	if (cli == NULL)
+		return(reply(server, client, "401", "No such nick", params[1]));
+	if(chan->hasClient(*cli))
+		return(reply(server, client, "443", "User is already on channel", params[1] + " " + params[0]));
+	chan->addInvClient(*cli);
+	cli->addOutput(makeMsg(client, params[0] + " " + params[1]));
+	reply(server, client, "341", params[0] + " " + params[1]);
 }

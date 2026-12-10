@@ -1,7 +1,8 @@
 #pragma once
 
 #include <iostream>
-#include <vector> 
+#include <vector>
+#include <algorithm>
 #include <cstring>
 #include <sys/socket.h> 
 #include <sys/types.h> 
@@ -90,6 +91,14 @@ class Kick : public Command
 {
 	public:
 		Kick() : Command("KICK", true, 2) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};
+
+class Invite : public Command
+{
+	public:
+		Invite() : Command("INVITE", true, 2) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };

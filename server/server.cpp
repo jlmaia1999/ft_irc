@@ -17,6 +17,7 @@ Server::Server(int port, std::string password):
 	_commands["JOIN"] = new Join();
 	_commands["TOPIC"] = new Topic();
 	_commands["KICK"] = new Kick();
+	_commands["INVITE"] = new Invite();
 
 	time_t t = time(NULL);
 	_date = ctime(&t);

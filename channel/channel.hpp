@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <vector> 
+#include <algorithm>
 #include <cstring>
 #include <sys/socket.h> 
 #include <sys/types.h> 
@@ -35,12 +36,15 @@ class Channel
 		Channel(Server *server, Client &client, std::string name);
 		void addClient(Client &client, bool isOp);
 		void remClient(Client &op_client, Client &client, std::string why);
+		void addInvClient(Client &client);
+		void remInvClient(Client &client);
 		Client *getClient(const std::string &name);
 		void sendData(Client &client, std::string cmd, std::string msg);
 		const std::string &getTopic() const;
 		void setTopic(std::string topic);
 		bool hasClient(Client &client) const;
 		bool isOperator(Client &client) const;
+		bool isInvited(Client &client) const;
 		bool isEmpty() const;
 		void broadcast(const std::string &message);
 		bool requiresKey() const;

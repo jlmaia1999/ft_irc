@@ -11,6 +11,7 @@ Channel::Channel(Server *server, Client &client, std::string name) : _name(name)
 }
 
 void Channel::addClient(Client &client, bool isOp) {
+	//add remove invited client here for less code on join command
 	if (!hasClient(client))
 		_clients[&client] = isOp;
 }
@@ -21,6 +22,18 @@ void Channel::remClient(Client &op_client, Client &client, std::string why) {
 	std::map<Client *, bool>::iterator it = _clients.find(&client);
 	if (it != _clients.end())
 		_clients.erase(it);
+}
+
+void Channel::addInvClient(Client &client)
+{
+	_invited_clients.push_back(&client);
+}
+
+void Channel::remInvClient(Client &client)
+{
+	std::vector<Client *>::iterator it = std::find(_invited_clients.begin(), _invited_clients.end(), &client);
+	if (it != _invited_clients.end())
+		_invited_clients.erase(it);
 }
 
 Client *Channel::getClient(const std::string &name) {
@@ -56,6 +69,10 @@ bool Channel::isOperator(Client &client) const {
 	if (it == _clients.end())
 		return false;
 	return it->second;
+}
+
+bool Channel::isInvited(Client &client) const {
+	return std::find(_invited_clients.begin(), _invited_clients.end(), &client) != _invited_clients.end();
 }
 
 bool Channel::isEmpty() const {
