@@ -156,6 +156,25 @@ void Privmsg::execute(Server &server, Client &client, const std::vector<std::str
 	recipient->addOutput(":" + client.getFullname() + " PRIVMSG " + target + " :" + text + "\r\n");
 }
 
+void Part::execute(Server &server, Client &client, const std::vector<std::string> &params) {
+	const std::string &channelName = params[0];
+	Channel *channel = server.get_channel(channelName);
+	if (!channel) {
+		reply(server, client, "403", "No such channel", channelName);
+		return ;
+	}
+	if (!channel->hasClient(client)) {
+		reply(server, client, "442", "You're not on that channel", channelName);
+		return;
+	}
+	std::string message = ":" + client.getFullname() + " PART " + channelName;
+	if (params.size() > 1)
+		message += " :" + params[1];
+	message += "\r\n";
+	channel->broadcast(message);
+	channel->remClient(client, client, params.size() > 1 ? params[1] : "");
+}
+
 void Topic::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
 	Channel *chan = server.get_channel(params[0]);
