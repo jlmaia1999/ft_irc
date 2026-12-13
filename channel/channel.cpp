@@ -1,6 +1,6 @@
 #include "channel.hpp"
 
-Channel::Channel(Server *server, Client &client, std::string name) : _name(name), _hostname(""), _topic(""), _key("") {
+Channel::Channel(Server *server, Client &client, std::string name) : _name(name), _hostname(""), _topic(""), _key(""), _limit(0) {
 	(void)server;
 	_clients[&client] = true;
 	_modes['i'] = false;
@@ -118,4 +118,14 @@ std::string Channel::getNames() const
 		names += it->first->getNickname();
 	}
 	return names;
+}
+
+std::string Channel::getKey() const
+{
+	return _key;
+}
+
+unsigned int Channel::getLimit() const
+{
+	return _limit;
 }

@@ -32,6 +32,7 @@ class Channel
 		std::map<Client *, bool> _clients;
 		std::vector<Client *> _invited_clients;
 		std::map<char, bool> _modes;
+		unsigned int _limit;
 	public:
 		Channel(Server *server, Client &client, std::string name);
 		void addClient(Client &client, bool isOp);
@@ -52,4 +53,6 @@ class Channel
 		std::string getName() const;
 		bool getMode(char mode) const;
 		std::string getNames() const;
+		std::string getKey() const;
+		unsigned int getLimit() const;
 };

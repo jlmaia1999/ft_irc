@@ -26,7 +26,9 @@ void Command::reply(Server &server, Client &client, const std::string &code, con
 	std::string message = ":" + server.GetHostname() + " " + code + " " + client.getNickname();
 	if (!arg.empty())
 		message += " " + arg;
-	message += " :" + text + "\r\n";
+	if (!text.empty())
+		message += " :" + text;
+	message += "\r\n";
 	client.addOutput(message);
 }
 
@@ -240,4 +242,37 @@ void Invite::execute(Server &server, Client &client, const std::vector<std::stri
 	chan->addInvClient(*cli);
 	cli->addOutput(makeMsg(client, params[0] + " " + params[1]));
 	reply(server, client, "341", params[0] + " " + params[1]);
+}
+
+void Mode::execute(Server &server, Client &client, const std::vector<std::string>& params)
+{
+	Channel *chan = server.get_channel(params[0]);
+	if (chan == NULL)
+		return(reply(server, client, "403", "No such channel", params[0]));
+	if (!chan->hasClient(client))
+		return(reply(server, client, "442", "You're not on that channel", chan->getName()));
+	if (params.size() == 1)
+	{
+		std::string modes = "+";
+		std::string args = "";
+		if (chan->getMode('i')) 
+			modes += "i";
+		if (chan->getMode('t')) 
+			modes += "t";
+		if (chan->getMode('k')) 
+		{ 
+			modes += "k"; 
+			args += " " + chan->getKey(); 
+		}
+		if (chan->getMode('l')) 
+		{ 
+			modes += "l"; 
+			args += " ";
+			std::stringstream ss;
+			ss << chan->getLimit(); 
+			args += ss.str();
+		}
+		return(reply(server, client, "324", "", params[0] + " " + modes + args));
+	}
+	
 }

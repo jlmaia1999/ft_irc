@@ -102,3 +102,11 @@ class Invite : public Command
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
+
+class Mode : public Command
+{
+	public:
+		Mode() : Command("MODE", true, 1) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};
