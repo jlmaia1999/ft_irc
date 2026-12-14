@@ -29,6 +29,9 @@ Server::Server(int port, std::string password):
 
 Server::~Server()
 {
+	for (std::map<std::string, Command *>::iterator it = _commands.begin(); it != _commands.end(); ++it)
+		delete it->second;
+	_commands.clear();
 	if (_SocketFd != -1)
 		close(_SocketFd);
 }
