@@ -29,6 +29,10 @@ Server::Server(int port, std::string password):
 
 Server::~Server()
 {
+	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+		delete it->second;
+	for (std::map<int, Client *>::iterator it = _clients.begin(); it != _clients.end(); ++it)
+		delete it->second;
 	for (std::map<std::string, Command *>::iterator it = _commands.begin(); it != _commands.end(); ++it)
 		delete it->second;
 	_commands.clear();
