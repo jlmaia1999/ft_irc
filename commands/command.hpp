@@ -1,7 +1,8 @@
 #pragma once
 
 #include <iostream>
-#include <vector> 
+#include <vector>
+#include <algorithm>
 #include <cstring>
 #include <sys/socket.h> 
 #include <sys/types.h> 
@@ -31,6 +32,7 @@ class Command
 		std::string _name;
 		virtual void execute(Server &server, Client &client, const std::vector<std::string>& params) = 0;
 		void reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg = "");
+		std::string makeMsg(const Client &from, const std::string &params = "", const std::string &trailing = "", bool hasTrailing = false);
 		void welcome_helper(Server &server, Client &client);
 	private:
 		bool   _reg_required;
@@ -97,6 +99,30 @@ class Topic : public Command
 {
 	public:
 		Topic() : Command("TOPIC", true, 1) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};
+
+class Kick : public Command
+{
+	public:
+		Kick() : Command("KICK", true, 2) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};
+
+class Invite : public Command
+{
+	public:
+		Invite() : Command("INVITE", true, 2) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string>& params);
+};
+
+class Mode : public Command
+{
+	public:
+		Mode() : Command("MODE", true, 1) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };

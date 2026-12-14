@@ -26,8 +26,20 @@ void Command::reply(Server &server, Client &client, const std::string &code, con
 	std::string message = ":" + server.GetHostname() + " " + code + " " + client.getNickname();
 	if (!arg.empty())
 		message += " " + arg;
-	message += " :" + text + "\r\n";
+	if (!text.empty())
+		message += " :" + text;
+	message += "\r\n";
 	client.addOutput(message);
+}
+
+std::string Command::makeMsg(const Client &from, const std::string &params, const std::string &trailing, bool hasTrailing)
+{
+	std::string s = ":" + from.getFullname() + " " + _name;
+	if (!params.empty())
+		s += " " + params;
+	if (hasTrailing)
+		s += " :" + trailing;
+	return s + "\r\n";
 }
 
 void Command::welcome_helper(Server &server, Client &client)
@@ -111,6 +123,10 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 			return;
 		}
 	}
+
+	bool isInv = channel && channel->isInvited(client);
+	if (channel && channel->getMode('i') && !isInv)
+		return(reply(server, client, "473", "Cannot join channel (+i)", channelName));
 	if (channel && channel->hasClient(client))
 		return ;
 	if (!channel) {
@@ -118,6 +134,8 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 		std::cout << "create channel" << std::endl;
 	}
 	else {
+		if (isInv)
+			channel->remInvClient(client);
 		channel->addClient(client, false);
 		std::cout << "joined channel" << std::endl;
 	}
@@ -183,7 +201,7 @@ void Topic::execute(Server &server, Client &client, const std::vector<std::strin
 {
 	Channel *chan = server.get_channel(params[0]);
 	if (chan == NULL)
-	{ 
+	{
 		reply(server, client, "403", "No such channel", params[0]);
 		return; 
 	}
@@ -201,5 +219,83 @@ void Topic::execute(Server &server, Client &client, const std::vector<std::strin
 			reply(server, client, "442", "You're not on that channel", chan->getName());
 		else if (chan->getMode('t') && !chan->isOperator(client))
 			reply(server, client, "482", "You're not a channel operator", chan->getName());
+		else
+		{
+			chan->setTopic(params[1]);
+			chan->broadcast(makeMsg(client, params[0], params[1], true));
+		}
 	}
+}
+
+void Kick::execute(Server &server, Client &client, const std::vector<std::string>& params)
+{
+	Channel *chan = server.get_channel(params[0]);
+	if (chan == NULL)
+		return(reply(server, client, "403", "No such channel", params[0])); 
+	if (!chan->hasClient(client))
+		return(reply(server, client, "442", "You're not on that channel", chan->getName()));
+	if (!chan->isOperator(client))
+		return(reply(server, client, "482", "You're not a channel operator", chan->getName()));
+	Client *cli = server.get_client(params[1]);
+	if (cli == NULL)
+		return(reply(server, client, "401", "No such nick", params[1]));
+	if (!chan->hasClient(*cli))
+		return(reply(server, client, "441", "Target is not in channel", cli->getNickname() + " " + chan->getName()));
+	if (params.size() == 2)
+		chan->broadcast(makeMsg(client, params[0] + " " + params[1], client.getNickname(), true));
+	else
+		chan->broadcast(makeMsg(client, params[0] + " " + params[1], params[2], true));
+	//cli.part();
+}
+
+void Invite::execute(Server &server, Client &client, const std::vector<std::string>& params)
+{
+	Channel *chan = server.get_channel(params[0]);
+	if (chan == NULL)
+		return;
+	if (!chan->hasClient(client))
+		return(reply(server, client, "442", "You're not on that channel", chan->getName()));
+	if (chan->getMode('i') == true && !chan->isOperator(client))
+		return(reply(server, client, "482", "You're not a channel operator", chan->getName()));
+	Client *cli = server.get_client(params[1]);
+	if (cli == NULL)
+		return(reply(server, client, "401", "No such nick", params[1]));
+	if(chan->hasClient(*cli))
+		return(reply(server, client, "443", "User is already on channel", params[1] + " " + params[0]));
+	chan->addInvClient(*cli);
+	cli->addOutput(makeMsg(client, params[0] + " " + params[1]));
+	reply(server, client, "341", params[0] + " " + params[1]);
+}
+
+void Mode::execute(Server &server, Client &client, const std::vector<std::string>& params)
+{
+	Channel *chan = server.get_channel(params[0]);
+	if (chan == NULL)
+		return(reply(server, client, "403", "No such channel", params[0]));
+	if (!chan->hasClient(client))
+		return(reply(server, client, "442", "You're not on that channel", chan->getName()));
+	if (params.size() == 1)
+	{
+		std::string modes = "+";
+		std::string args = "";
+		if (chan->getMode('i')) 
+			modes += "i";
+		if (chan->getMode('t')) 
+			modes += "t";
+		if (chan->getMode('k')) 
+		{ 
+			modes += "k"; 
+			args += " " + chan->getKey(); 
+		}
+		if (chan->getMode('l')) 
+		{ 
+			modes += "l"; 
+			args += " ";
+			std::stringstream ss;
+			ss << chan->getLimit(); 
+			args += ss.str();
+		}
+		return(reply(server, client, "324", "", params[0] + " " + modes + args));
+	}
+	
 }
