@@ -6,12 +6,11 @@ Channel::Channel(Server *server, Client &client, std::string name) : _name(name)
 	_modes['i'] = false;
 	_modes['t'] = false;
 	_modes['k'] = false;
-	_modes['o'] = false;
 	_modes['l'] = false;
 }
 
 void Channel::addClient(Client &client, bool isOp) {
-	//add remove invited client here for less code on join command
+	remInvClient(client);
 	if (!hasClient(client))
 		_clients[&client] = isOp;
 }
@@ -128,4 +127,26 @@ std::string Channel::getKey() const
 unsigned int Channel::getLimit() const
 {
 	return _limit;
+}
+
+void Channel::setMode(char mode, bool set)
+{
+	_modes.find(mode)->second = set;
+}
+
+void Channel::setMode(char mode, bool set)
+{
+	
+}
+void Channel::setKey(std::string key)
+{
+	
+}
+void Channel::setLimit(int limit)
+{
+	
+}
+void Channel::setOperator(bool set, Client &client)
+{
+	
 }

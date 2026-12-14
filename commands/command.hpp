@@ -132,6 +132,7 @@ class Mode : public Command
 			bool add;
 			char flag;
 			std::string arg;
-			ModeChange(bool add, char flag, std::string arg) : add(add), flag(flag), arg(arg) {};
+			ModeChange(bool add, char flag) : add(add), flag(flag), arg("") {};
 		};
+		
 };

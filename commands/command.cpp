@@ -324,9 +324,19 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 		}
 		if (std::string("itkol").find(c) == std::string::npos)
 		{
-			reply(server, client, "472", std::string(1, c), "is unknown mode char to me");
+			reply(server, client, "472", "is unknown mode char to me", std::string(1, c));
 			continue;
 		}
-		
+		ModeChange mc(add, c);
+		if (needsArg(c, add))
+		{
+			if (paramIt >= params.size())
+			{
+				reply(server, client, "461", "Not enough parameters", _name);
+				continue;
+			}
+			mc.arg = params[paramIt++];
+		}
+		changes.push_back(mc);
 	}
 }
