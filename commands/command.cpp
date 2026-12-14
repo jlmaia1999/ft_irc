@@ -194,7 +194,10 @@ void Part::execute(Server &server, Client &client, const std::vector<std::string
 }
 
 void Quit::execute(Server &server, Client &client, const std::vector<std::string> &params) {
-	
+	std::string reason = "Client Quit";
+	if (!params.empty() && ! params[0].empty())
+		reason = params[0];
+	server.quitClient(client, reason);
 }
 
 void Topic::execute(Server &server, Client &client, const std::vector<std::string>& params)

@@ -66,7 +66,7 @@ class Part : public Command
 class Quit : public Command
 {
 	public:
-		Quit() : Command("QUIT", true , 1) {}
+		Quit() : Command("QUIT", false , 0) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string> &params);
 };

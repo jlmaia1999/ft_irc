@@ -306,3 +306,22 @@ std::string Server::getDate() const
 {
 	return _date;
 }
+
+void Server::quitClient(Client &client, const std::string &reason) {
+	std::string msg = ":" + client.getFullname() + " QUIT : " + reason + "\r\n";
+	std::map<std::string, Channel *>::iterator it = _channels.begin();
+	while (it != _channels.end()) {
+		Channel *channel = it->second;
+		if (channel->hasClient(client)) {
+			channel->broadcast(msg);
+			channel->remClient(client, client, reason);
+		}
+		if (channel->isEmpty()) {
+			delete channel;
+			_channels.erase(it++);
+		}
+		else
+			it++;
+	}
+	client.setIsQuit();
+}

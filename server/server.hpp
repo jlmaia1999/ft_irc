@@ -66,5 +66,6 @@ class Server
 
 		int run_cmd(IRCMessage line, Client* client);
 		std::string getDate() const;
+		void quitClient(Client &client, const std::string &reason);
 };
 
