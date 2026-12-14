@@ -43,7 +43,7 @@ class Join : public Command
 {
 	public:
 		Join() : Command("JOIN", true, 1) {}
-	private:
+	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string> &params);
 };
 
@@ -55,8 +55,24 @@ class Privmsg : public Command
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
+class Part : public Command
+{
+	public:
+		Part() : Command("PART", true , 1) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string> &params);
+};
+
+class Quit : public Command
+{
+	public:
+		Quit() : Command("QUIT", true , 1) {}
+	protected:
+		void execute(Server &server, Client &client, const std::vector<std::string> &params);
+};
+
 class Pass : public Command
-{	
+{
 	public:
 		Pass() : Command("PASS", false, 1) {}
 	protected:
@@ -72,7 +88,7 @@ class Nick : public Command
 };
 
 class User : public Command
-{	
+{
 	public:
 		User() : Command("USER", false , 3) {}
 	protected:

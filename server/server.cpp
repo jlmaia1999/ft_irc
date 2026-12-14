@@ -14,8 +14,10 @@ Server::Server(int port, std::string password):
 	_commands["NICK"] = new Nick();
 	_commands["USER"] = new User();
 	_commands["PRIVMSG"] = new Privmsg();
+	_commands["PART"] = new Part();
 	_commands["JOIN"] = new Join();
 	_commands["TOPIC"] = new Topic();
+	_commands["QUIT"] = new Quit();
 	_commands["KICK"] = new Kick();
 	_commands["INVITE"] = new Invite();
 	_commands["MODE"] = new Mode();
