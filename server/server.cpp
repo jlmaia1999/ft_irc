@@ -311,7 +311,7 @@ std::string Server::getDate() const
 }
 
 void Server::quitClient(Client &client, const std::string &reason) {
-	std::string msg = ":" + client.getFullname() + " QUIT : " + reason + "\r\n";
+	std::string msg = ":" + client.getFullname() + " QUIT :" + reason + "\r\n";
 	std::map<std::string, Channel *>::iterator it = _channels.begin();
 	while (it != _channels.end()) {
 		Channel *channel = it->second;
