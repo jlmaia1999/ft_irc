@@ -244,6 +244,15 @@ void Invite::execute(Server &server, Client &client, const std::vector<std::stri
 	reply(server, client, "341", params[0] + " " + params[1]);
 }
 
+bool Mode::needsArg(char flag, bool add)
+{
+	if (flag == 'o')
+		return true;
+	if (flag == 'k' || flag == 'l')
+		return add;
+	return false;
+}
+
 void Mode::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
 	Channel *chan = server.get_channel(params[0]);
@@ -274,5 +283,27 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 		}
 		return(reply(server, client, "324", "", params[0] + " " + modes + args));
 	}
-	
+	if (!chan->isOperator(client))
+		return(reply(server, client, "482", "You're not a channel operator", chan->getName()));
+	//472 ERR_UNKNOWN MODE <char> :<reason> 
+	//467 ERR_KEYSET <channel> :<reason>
+	std::vector<ModeChange> changes;
+	size_t paramIt = 2;
+	bool add = true;
+
+	for (size_t i = 0; i < params[1].size(); i++)
+	{
+		char c = params[1][i];
+		if (c == '+' || c == '-')
+		{
+			add = (c == '+');
+			continue;
+		}
+		if (std::string("itkol").find(c) == std::string::npos)
+		{
+			reply(server, client, "472", std::string(1, c), "is unknown mode char to me");
+			continue;
+		}
+		
+	}
 }

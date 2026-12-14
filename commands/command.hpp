@@ -109,4 +109,13 @@ class Mode : public Command
 		Mode() : Command("MODE", true, 1) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
+	private:
+		bool needsArg(char flag, bool add);
+		struct ModeChange 
+		{
+			bool add;
+			char flag;
+			std::string arg;
+			ModeChange(bool add, char flag, std::string arg) : add(add), flag(flag), arg(arg) {};
+		};
 };
