@@ -17,7 +17,7 @@ Server::Server(int port, std::string password):
 	_commands["PART"] = new Part();
 	_commands["JOIN"] = new Join();
 	_commands["TOPIC"] = new Topic();
-
+	_commands["QUIT"] = new Quit();
 	time_t t = time(NULL);
 	_date = ctime(&t);
 	_date.erase(_date.size() - 1);

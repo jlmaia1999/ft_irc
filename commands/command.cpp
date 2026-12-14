@@ -175,6 +175,10 @@ void Part::execute(Server &server, Client &client, const std::vector<std::string
 	channel->remClient(client, client, params.size() > 1 ? params[1] : "");
 }
 
+void Quit::execute(Server &server, Client &client, const std::vector<std::string> &params) {
+	
+}
+
 void Topic::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
 	Channel *chan = server.get_channel(params[0]);
