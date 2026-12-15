@@ -124,7 +124,7 @@ std::string Channel::getKey() const
 	return _key;
 }
 
-unsigned int Channel::getLimit() const
+int Channel::getLimit() const
 {
 	return _limit;
 }
@@ -134,19 +134,17 @@ void Channel::setMode(char mode, bool set)
 	_modes.find(mode)->second = set;
 }
 
-void Channel::setMode(char mode, bool set)
-{
-	
-}
 void Channel::setKey(std::string key)
 {
-	
+	_key = key;
 }
 void Channel::setLimit(int limit)
 {
-	
+	_limit = limit;
 }
 void Channel::setOperator(bool set, Client &client)
 {
-	
+	std::map<Client *, bool>::iterator it = _clients.find(&client);
+	if (it != _clients.end())
+		it->second = set;
 }

@@ -18,6 +18,7 @@
 #include "../client/client.hpp"
 #include "../server/server.hpp"
 #include "../commands/command.hpp"
+#define MAX_KEY_SIZE 23
 
 class Client;
 class Server;
@@ -54,7 +55,7 @@ class Channel
 		bool getMode(char mode) const;
 		std::string getNames() const;
 		std::string getKey() const;
-		unsigned int getLimit() const;
+		int getLimit() const;
 		void setMode(char mode, bool set);
 		void setKey(std::string key);
 		void setLimit(int limit);
