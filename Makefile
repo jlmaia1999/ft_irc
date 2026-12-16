@@ -2,7 +2,7 @@ NAME    = ircserv
 SRC     = main.cpp parsing/parsing.cpp channel/channel.cpp client/client.cpp server/server.cpp \
           commands/command.cpp
 CXX     = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -g
 
 OBJ_DIR = obj
 OBJS    = $(addprefix $(OBJ_DIR)/, $(SRC:.cpp=.o))

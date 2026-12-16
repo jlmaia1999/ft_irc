@@ -402,12 +402,12 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 
 	std::string modesapplied = "";
 	std::string appliedArgs = "";
-	int prev_applied = -1;
-	bool applied = false;
+	int prev_set = -1;
 
 	for (size_t i = 0; i < changes.size(); i++)
 	{
 		const ModeChange &m = changes[i];
+		bool applied = false;
 		switch (m.flag)
 		{
 			case 'i':
@@ -426,10 +426,10 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 		}
 		if (applied)
 		{
-			if (prev_applied == -1 || prev_applied != applied)
+			if (prev_set == -1 || prev_set != m.set)
 				modesapplied += m.set ? '+' : '-';
 			modesapplied += m.flag;
-			prev_applied = applied;
+			prev_set = m.set;
 			if (needsArg(m.flag, m.set))
 			{
 				if (appliedArgs.empty())
@@ -440,6 +440,5 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 		}
 	}
 	std::string out = makeMsg(client, chan->getName() + " " + modesapplied + " " + appliedArgs);
-	std::cerr << out;
 	chan->broadcast(out);
 }
