@@ -156,6 +156,16 @@ std::string Client::ft_getline()
 	return line;
 }
 
+void Client::clearInput()
+{
+	_input.clear();
+}
+
+std::string::size_type Client::getInputSize() const
+{
+	return _input.size();
+}
+
 bool Client::getSetNick() const
 {
 	return _nickset;

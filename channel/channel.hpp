@@ -50,6 +50,11 @@ class Channel
 		void broadcast(const std::string &message);
 		bool requiresKey() const;
 		bool hasValidKey(const std::string &key) const;
+		bool isFull() const;
+		std::string::size_type getClientCount() const;
+		void setMode(char mode, bool enabled);
+		void setKey(const std::string &key);
+		void setLimit(unsigned int limit);
 		std::string getName() const;
 		bool getMode(char mode) const;
 		std::string getNames() const;

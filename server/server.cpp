@@ -131,7 +131,7 @@ void Server::ServerSocket()
 
 void Server::ReceiveNewData(int i)
 {
-	char buff[512];
+	char buff[513];
 	memset(buff, 0, sizeof(buff));
 	int cli_fd = _fds[i].fd;
 	Client *cli = _clients[cli_fd];
@@ -143,20 +143,33 @@ void Server::ReceiveNewData(int i)
 		RemoveData(i);
 		return;
 	}
-	if (bytes >= 512)
+	if (bytes > 512)
 	{
-		std::cout << "Error: Input too long" << std::endl;
-		cli->ft_getline();
+		reply(*cli, "417", "Input line was too long");
+		cli->clearInput();
 		return ;
 	}
 	std::string data(buff, bytes);
 	cli->addInput(data);
+	if (cli->getInputSize() > 512 && cli->fullLine() == false)
+	{
+		reply(*cli, "417", "Input line was too long");
+		cli->clearInput();
+		return ;
+	}
 	while(cli->fullLine())
 	{
 		std::string line = cli->ft_getline();
 		std::cout << "Message from " << cli->getNickname() << ": " << line <<std::endl;
-		parsing::parseLine(line, message);
-		run_cmd(message, cli);
+		if (line.size() > 510)
+		{
+			reply(*cli, "417", "Input line was too long");
+			continue;
+		}
+		if (!parsing::parseLine(line, message))
+			reply(*cli, "400", "Unknown or malformed command");
+		else
+			run_cmd(message, cli);
 	}
 	for (size_t pollIndex = 1; pollIndex < _fds.size(); ++pollIndex) {
 		std::map<int, Client *>::iterator clientIt = _clients.find(_fds[pollIndex].fd);
@@ -286,10 +299,23 @@ int Server::run_cmd(IRCMessage line, Client* client)
 {
 	std::map<std::string, Command *>::iterator it = _commands.find(line.command);
 	if(it == _commands.end())
+	{
+		reply(*client, "421", "Unknown command", line.command);
 		return 1;
-	else
-		it->second->run(*this, *client, line.params);
+	}
+	it->second->run(*this, *client, line.params);
 	return 0;
+}
+
+void Server::reply(Client &client, const std::string &code, const std::string &text, const std::string &arg)
+{
+	std::string message = ":" + _hostname + " " + code + " " + client.getNickname();
+	if (!arg.empty())
+		message += " " + arg;
+	if (!text.empty())
+		message += " :" + text;
+	message += "\r\n";
+	client.addOutput(message);
 }
 
 std::string Server::getPassword()

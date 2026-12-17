@@ -23,13 +23,7 @@ void Command::run(Server &server, Client &client, const std::vector<std::string>
 
 void Command::reply(Server &server, Client &client, const std::string &code, const std::string &text, const std::string &arg)
 {
-	std::string message = ":" + server.GetHostname() + " " + code + " " + client.getNickname();
-	if (!arg.empty())
-		message += " " + arg;
-	if (!text.empty())
-		message += " :" + text;
-	message += "\r\n";
-	client.addOutput(message);
+	server.reply(client, code, text, arg);
 }
 
 std::string Command::makeMsg(const Client &from, const std::string &params, const std::string &trailing, bool hasTrailing)
@@ -53,13 +47,12 @@ void Command::welcome_helper(Server &server, Client &client)
 
 void Pass::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
+	if (client.getIsRegistered())
+		return(reply(server, client, "462", "Client already registered"));
 	if (!client.getIsRegistered() && !client.getPasswordSet())
 	{
 		if (params[0] == server.getPassword())
-		{
 			client.setPassword();
-			std::cout << "Pass" <<std::endl;
-		}
 		else
 			reply(server, client, "464", "password incorrect");
 	}
@@ -74,14 +67,27 @@ void Pass::execute(Server &server, Client &client, const std::vector<std::string
 
 void Nick::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
-	(void)server;
-	if(!client.getIsRegistered() && !client.getSetNick())
+	if (client.getIsRegistered())
+		return(reply(server, client, "462", "Client already registered"));
+	if (params.empty())
+		return(reply(server, client, "431", "No nickname given"));
+	const std::string &nickname = params[0];
+	if (nickname.empty())
+		return(reply(server, client, "431", "No nickname given"));
+	bool valid = !nickname.empty() &&
+		(std::isalpha(static_cast<unsigned char>(nickname[0])) ||
+		 std::strchr("[]\\`_^{}|", nickname[0]) != NULL);
+	for (size_t i = 1; valid && i < nickname.size(); ++i)
+		valid = std::isalnum(static_cast<unsigned char>(nickname[i])) ||
+			std::strchr("-[]\\`_^{}|", nickname[i]) != NULL;
+	if (!valid)
+		return(reply(server, client, "432", "Erroneous nickname", nickname));
+	if (server.get_client(nickname) != NULL)
+		return(reply(server, client, "433", "Nickname is already in use", nickname));
+	if(!client.getIsRegistered())
 	{
-		client.cmd_nick(params[0]);
-		std::cout << "NICK = " << client.getNickname() << std::endl;
+		client.cmd_nick(nickname);
 	}
-	else
-		std::cout << "Nickname already set" << std::endl;
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
 	if (client.getIsRegistered())
@@ -94,6 +100,8 @@ void Nick::execute(Server &server, Client &client, const std::vector<std::string
 void User::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
 	(void)server;
+	if (client.getIsRegistered())
+		return(reply(server, client, "462", "Client already registered"));
 	if(!client.getIsRegistered() && !client.getIsWelcome())
 	{
 		client.cmd_user(params[0], params[1], params[2]);
@@ -117,6 +125,10 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 		return ;
 	}
 	Channel *channel = server.get_channel(channelName);
+	if (channel && channel->isFull()) {
+		reply(server, client, "471", "Cannot join channel (+l)", channelName);
+		return;
+	}
 	if (channel && channel->requiresKey()) {
 		if (params.size() < 2 || !channel->hasValidKey(params[1])) {
 			reply(server, client, "475", "Cannot join channel (+k)", channelName);
@@ -148,6 +160,10 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 
 void Privmsg::execute(Server &server, Client &client, const std::vector<std::string> &params) {
 	const std::string &target = params[0];
+	if (params.size() < 2) {
+		reply(server, client, "412", "No text to send");
+		return;
+	}
 	const std::string &text = params[1];
 	if (text.empty()) {
 		reply(server, client, "412", "No text to send");
@@ -277,6 +293,8 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 		return(reply(server, client, "403", "No such channel", params[0]));
 	if (!chan->hasClient(client))
 		return(reply(server, client, "442", "You're not on that channel", chan->getName()));
+	if (params.size() > 1 && !chan->isOperator(client))
+		return(reply(server, client, "482", "You're not a channel operator", chan->getName()));
 	if (params.size() == 1)
 	{
 		std::string modes = "+";
@@ -300,5 +318,56 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 		}
 		return(reply(server, client, "324", "", params[0] + " " + modes + args));
 	}
-	
+
+	const std::string &modes = params[1];
+	size_t argument = 2;
+	bool enabled = true;
+	for (size_t i = 0; i < modes.size(); ++i) {
+		if (modes[i] == '+') {
+			enabled = true;
+			continue;
+		}
+		if (modes[i] == '-') {
+			enabled = false;
+			continue;
+		}
+		if (modes[i] == 'k') {
+			if (enabled) {
+				if (argument >= params.size()) {
+					reply(server, client, "525", "Key is not well-formed", chan->getName());
+					continue;
+				}
+				const std::string &key = params[argument++];
+				if (key.empty() || key.find(',') != std::string::npos ||
+					key.find(' ') != std::string::npos || key.find('\0') != std::string::npos) {
+					reply(server, client, "525", "Key is not well-formed", chan->getName());
+					continue;
+				}
+				chan->setKey(key);
+				chan->setMode('k', true);
+			}
+			else {
+				chan->setKey("");
+				chan->setMode('k', false);
+			}
+		}
+		else if (modes[i] == 'l') {
+			if (enabled) {
+				if (argument >= params.size()) {
+					reply(server, client, "461", "Not enough parameters", "MODE");
+					continue;
+				}
+				std::istringstream input(params[argument++]);
+				unsigned int limit = 0;
+				if (!(input >> limit) || limit == 0)
+					continue;
+				chan->setLimit(limit);
+				chan->setMode('l', true);
+			}
+			else
+				chan->setMode('l', false);
+		}
+		else if (modes[i] == 'i' || modes[i] == 't')
+			chan->setMode(modes[i], enabled);
+	}
 }

@@ -65,6 +65,7 @@ class Server
 		std::string getPassword();
 
 		int run_cmd(IRCMessage line, Client* client);
+		void reply(Client &client, const std::string &code, const std::string &text, const std::string &arg = "");
 		std::string getDate() const;
 		void quitClient(Client &client, const std::string &reason);
 };

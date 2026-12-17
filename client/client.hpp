@@ -58,6 +58,8 @@ class Client
 		bool getIsRegistered() const;
 		bool getIsQuit() const;
 		bool getIsWelcome() const;
+		void clearInput();
+		std::string::size_type getInputSize() const;
 		bool getSetNick() const;
 		bool getSetUser() const;
 

@@ -95,6 +95,31 @@ bool Channel::hasValidKey(const std::string &key) const
 	return _key == key;
 }
 
+bool Channel::isFull() const
+{
+	return getMode('l') && _limit > 0 && _clients.size() >= _limit;
+}
+
+std::string::size_type Channel::getClientCount() const
+{
+	return _clients.size();
+}
+
+void Channel::setMode(char mode, bool enabled)
+{
+	_modes[mode] = enabled;
+}
+
+void Channel::setKey(const std::string &key)
+{
+	_key = key;
+}
+
+void Channel::setLimit(unsigned int limit)
+{
+	_limit = limit;
+}
+
 std::string Channel::getName() const
 {
 	return _name;
