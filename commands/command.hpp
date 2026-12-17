@@ -3,6 +3,7 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <sys/socket.h> 
 #include <sys/types.h> 
@@ -50,7 +51,7 @@ class Join : public Command
 class Privmsg : public Command
 {	
 	public:
-		Privmsg() : Command("PRIVMSG", true , 2) {}
+		Privmsg() : Command("PRIVMSG", true , 1) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
@@ -82,7 +83,7 @@ class Pass : public Command
 class Nick : public Command
 {	
 	public:
-		Nick() : Command("NICK", false , 1) {}
+		Nick() : Command("NICK", false , 0) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
