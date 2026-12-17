@@ -84,8 +84,17 @@ void Server::ServerInit()
 				SendData(i);
 			--i;
 		}
-		for (unsigned int j = 0; j < _Quiting.size(); j++)
-			RemoveData(_Quiting[j]);
+		for (size_t j = 0; j < _Quiting.size(); ++j)
+		{
+			for (size_t i = 1; i < _fds.size(); ++i)
+			{
+				if (_fds[i].fd == _Quiting[j])
+				{
+					RemoveData(static_cast<int>(i));
+					break;
+				}
+			}
+		}
 		_Quiting.clear();
 		if (_fds[0].revents & POLLIN)
 			AcceptNewClient();
@@ -155,7 +164,7 @@ void Server::ReceiveNewData(int i)
 			_fds[pollIndex].events |= POLLOUT;
 	}
 	if (cli->getIsQuit())
-		_Quiting.push_back(i);
+		RemoveData(i);
 }
 
 void Server::AcceptNewClient()
