@@ -135,7 +135,6 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 			return;
 		}
 	}
-
 	bool isInv = channel && channel->isInvited(client);
 	if (channel && channel->getMode('i') && !isInv)
 		return(reply(server, client, "473", "Cannot join channel (+i)", channelName));
@@ -264,7 +263,7 @@ void Kick::execute(Server &server, Client &client, const std::vector<std::string
 		chan->broadcast(makeMsg(client, params[0] + " " + params[1], client.getNickname(), true));
 	else
 		chan->broadcast(makeMsg(client, params[0] + " " + params[1], params[2], true));
-	//cli.part();
+	chan->remClient(client, *cli, params.size() > 1 ? params[1] : "");
 }
 
 void Invite::execute(Server &server, Client &client, const std::vector<std::string>& params)
@@ -282,8 +281,79 @@ void Invite::execute(Server &server, Client &client, const std::vector<std::stri
 	if(chan->hasClient(*cli))
 		return(reply(server, client, "443", "User is already on channel", params[1] + " " + params[0]));
 	chan->addInvClient(*cli);
-	cli->addOutput(makeMsg(client, params[0] + " " + params[1]));
-	reply(server, client, "341", params[0] + " " + params[1]);
+	cli->addOutput(makeMsg(client, params[1] + " " + params[0]));
+	reply(server, client, "341", params[1] + " " + params[0]);
+}
+
+bool Mode::needsArg(char flag, bool add)
+{
+	if (flag == 'o')
+		return true;
+	if (flag == 'k' || flag == 'l')
+		return add;
+	return false;
+}
+
+bool Mode::setChanMode(Channel *chan, char mode, bool set)
+{
+	if (chan->getMode(mode) != set)
+	{
+		chan->setMode(mode, set);
+		return true;
+	}
+	return false;
+}
+bool Mode::setChanKey(Channel *chan, Client &client, Server &server, bool set, std::string key)
+{
+	//broadcast change on every currently empty return with a space
+	bool mode = chan->getMode('k');
+	if (set == true)
+	{
+		if (mode == true)
+			return(reply(server, client, "467", "Channel key already set", _name), false);
+		if (key.empty() || key.size() > MAX_KEY_SIZE)
+			return(reply(server, client, "525", "Key is not well-formed", _name), false);
+		chan->setKey(key);
+		chan->setMode('k', true);
+		return true;
+	}
+	if (mode == false)
+		return false; //No change applied, no broadcast
+	chan->setKey("");
+	chan->setMode('k', false);
+	return true;
+}
+bool Mode::setChanLimit(Channel *chan, std::string lim, bool set)
+{
+	//broadcast change on every currently empty return with a space
+	if (set == true)
+	{
+		char *end;
+		long convert = std::strtol(lim.c_str(), &end, 10);
+		if (*end != '\0' || convert <= 0 || convert > INT_MAX)
+			return false;
+		int limit = static_cast<int>(convert);
+		chan->setLimit(limit);
+		chan->setMode('l', true);
+		return true;
+	}
+	if (chan->getMode('l') == false)
+		return false;
+	chan->setLimit(0);
+	chan->setMode('l', false);
+	return true;
+}
+bool Mode::setChanOperator(Channel *chan, Client &client, Server &server, bool set, std::string target_nick)
+{
+	Client *target = server.get_client(target_nick);
+	if (target == NULL)
+		return(reply(server, client, "401", "No such nick", target_nick), false);
+	if (!chan->hasClient(*target))
+		return(reply(server, client, "441", "Target is not in channel", target_nick + " " + chan->getName()), false);
+	if (chan->isOperator(*target) == set)
+		return false;
+	chan->setOperator(set, *target);
+	return true;
 }
 
 void Mode::execute(Server &server, Client &client, const std::vector<std::string>& params)
@@ -318,56 +388,77 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 		}
 		return(reply(server, client, "324", "", params[0] + " " + modes + args));
 	}
+	if (!chan->isOperator(client))
+		return(reply(server, client, "482", "You're not a channel operator", chan->getName()));
+	std::vector<ModeChange> changes;
+	size_t paramIt = 2;
+	bool set = true;
 
-	const std::string &modes = params[1];
-	size_t argument = 2;
-	bool enabled = true;
-	for (size_t i = 0; i < modes.size(); ++i) {
-		if (modes[i] == '+') {
-			enabled = true;
+	for (size_t i = 0; i < params[1].size(); i++)
+	{
+		char c = params[1][i];
+		if (c == '+' || c == '-')
+		{
+			set = (c == '+');
 			continue;
 		}
-		if (modes[i] == '-') {
-			enabled = false;
+		if (std::string("itkol").find(c) == std::string::npos)
+		{
+			reply(server, client, "472", "is unknown mode char to me", std::string(1, c));
 			continue;
 		}
-		if (modes[i] == 'k') {
-			if (enabled) {
-				if (argument >= params.size()) {
-					reply(server, client, "525", "Key is not well-formed", chan->getName());
-					continue;
-				}
-				const std::string &key = params[argument++];
-				if (key.empty() || key.find(',') != std::string::npos ||
-					key.find(' ') != std::string::npos || key.find('\0') != std::string::npos) {
-					reply(server, client, "525", "Key is not well-formed", chan->getName());
-					continue;
-				}
-				chan->setKey(key);
-				chan->setMode('k', true);
+		ModeChange mc(set, c);
+		if (needsArg(c, set))
+		{
+			if (paramIt >= params.size())
+			{
+				reply(server, client, "461", "Not enough parameters", _name);
+				continue;
 			}
-			else {
-				chan->setKey("");
-				chan->setMode('k', false);
-			}
+			mc.arg = params[paramIt++];
 		}
-		else if (modes[i] == 'l') {
-			if (enabled) {
-				if (argument >= params.size()) {
-					reply(server, client, "461", "Not enough parameters", "MODE");
-					continue;
-				}
-				std::istringstream input(params[argument++]);
-				unsigned int limit = 0;
-				if (!(input >> limit) || limit == 0)
-					continue;
-				chan->setLimit(limit);
-				chan->setMode('l', true);
-			}
-			else
-				chan->setMode('l', false);
-		}
-		else if (modes[i] == 'i' || modes[i] == 't')
-			chan->setMode(modes[i], enabled);
+		changes.push_back(mc);
 	}
+
+	std::string modesapplied = "";
+	std::string appliedArgs = "";
+	int prev_set = -1;
+
+	for (size_t i = 0; i < changes.size(); i++)
+	{
+		const ModeChange &m = changes[i];
+		bool applied = false;
+		switch (m.flag)
+		{
+			case 'i':
+			case 't':
+				applied = setChanMode(chan, m.flag, m.set);
+				break;
+			case 'k':
+				applied = setChanKey(chan, client, server, m.set, m.arg);
+				break;
+			case 'l':
+				applied = setChanLimit(chan, m.arg, m.set);
+				break;
+			case 'o':
+				applied = setChanOperator(chan, client, server, m.set, m.arg);
+				break;
+		}
+		if (applied)
+		{
+			if (prev_set == -1 || prev_set != m.set)
+				modesapplied += m.set ? '+' : '-';
+			modesapplied += m.flag;
+			prev_set = m.set;
+			if (needsArg(m.flag, m.set))
+			{
+				if (appliedArgs.empty())
+					appliedArgs = m.arg;
+				else
+					appliedArgs += (" " + m.arg);
+			}
+		}
+	}
+	std::string out = makeMsg(client, chan->getName() + " " + modesapplied + " " + appliedArgs);
+	chan->broadcast(out);
 }

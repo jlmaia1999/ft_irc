@@ -14,6 +14,7 @@
 #include <poll.h> 
 #include <csignal> 
 #include <sstream>
+#include <climits>
 #include "../server/server.hpp"
 #include "../client/client.hpp"
 #include "../parsing/parsing.hpp"
@@ -126,4 +127,17 @@ class Mode : public Command
 		Mode() : Command("MODE", true, 1) {}
 	protected:
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
+	private:
+		bool needsArg(char flag, bool add);
+		bool setChanMode(Channel *chan, char mode, bool set);
+		bool setChanKey(Channel *chan, Client &client, Server &server, bool set, std::string key = "");
+		bool setChanLimit(Channel *chan, std::string lim, bool set);
+		bool setChanOperator(Channel *chan, Client &client, Server &server, bool set, std::string target_nick);
+		struct ModeChange 
+		{
+			bool set;
+			char flag;
+			std::string arg;
+			ModeChange(bool set, char flag) : set(set), flag(flag), arg("") {};
+		};
 };

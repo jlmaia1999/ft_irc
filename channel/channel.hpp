@@ -18,6 +18,7 @@
 #include "../client/client.hpp"
 #include "../server/server.hpp"
 #include "../commands/command.hpp"
+#define MAX_KEY_SIZE 23
 
 class Client;
 class Server;
@@ -32,7 +33,7 @@ class Channel
 		std::map<Client *, bool> _clients;
 		std::vector<Client *> _invited_clients;
 		std::map<char, bool> _modes;
-		unsigned int _limit;
+		int _limit;
 	public:
 		Channel(Server *server, Client &client, std::string name);
 		void addClient(Client &client, bool isOp);
@@ -52,12 +53,13 @@ class Channel
 		bool hasValidKey(const std::string &key) const;
 		bool isFull() const;
 		std::string::size_type getClientCount() const;
-		void setMode(char mode, bool enabled);
-		void setKey(const std::string &key);
-		void setLimit(unsigned int limit);
 		std::string getName() const;
 		bool getMode(char mode) const;
 		std::string getNames() const;
 		std::string getKey() const;
-		unsigned int getLimit() const;
+		int getLimit() const;
+		void setMode(char mode, bool set);
+		void setKey(std::string key);
+		void setLimit(int limit);
+		void setOperator(bool set, Client &client);
 };

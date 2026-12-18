@@ -6,12 +6,11 @@ Channel::Channel(Server *server, Client &client, std::string name) : _name(name)
 	_modes['i'] = false;
 	_modes['t'] = false;
 	_modes['k'] = false;
-	_modes['o'] = false;
 	_modes['l'] = false;
 }
 
 void Channel::addClient(Client &client, bool isOp) {
-	//add remove invited client here for less code on join command
+	remInvClient(client);
 	if (!hasClient(client))
 		_clients[&client] = isOp;
 }
@@ -97,27 +96,12 @@ bool Channel::hasValidKey(const std::string &key) const
 
 bool Channel::isFull() const
 {
-	return getMode('l') && _limit > 0 && _clients.size() >= _limit;
+	return getMode('l') && _limit > 0 && _clients.size() >= static_cast<unsigned int>(_limit);
 }
 
 std::string::size_type Channel::getClientCount() const
 {
 	return _clients.size();
-}
-
-void Channel::setMode(char mode, bool enabled)
-{
-	_modes[mode] = enabled;
-}
-
-void Channel::setKey(const std::string &key)
-{
-	_key = key;
-}
-
-void Channel::setLimit(unsigned int limit)
-{
-	_limit = limit;
 }
 
 std::string Channel::getName() const
@@ -150,7 +134,27 @@ std::string Channel::getKey() const
 	return _key;
 }
 
-unsigned int Channel::getLimit() const
+int Channel::getLimit() const
 {
 	return _limit;
+}
+
+void Channel::setMode(char mode, bool set)
+{
+	_modes.find(mode)->second = set;
+}
+
+void Channel::setKey(std::string key)
+{
+	_key = key;
+}
+void Channel::setLimit(int limit)
+{
+	_limit = limit;
+}
+void Channel::setOperator(bool set, Client &client)
+{
+	std::map<Client *, bool>::iterator it = _clients.find(&client);
+	if (it != _clients.end())
+		it->second = set;
 }
