@@ -235,7 +235,12 @@ void Server::RemoveData(int i)
 		while (channelIt != _channels.end())
 		{
 			Channel *channel = channelIt->second;
-			channel->remClient(*client, *client, "Client disconnected");
+			if (channel->hasClient(*client))
+			{
+				channel->broadcast(":" + client->getFullname()
+					+ " QUIT :Client disconnected\r\n");
+				channel->remClient(*client, *client, "Client disconnected");
+			}			
 			if (channel->isEmpty())
 			{
 				delete channel;
@@ -250,6 +255,13 @@ void Server::RemoveData(int i)
 	else
 		close(fd);
 	_fds.erase(_fds.begin() + i);
+	for (size_t pollIndex = 1; pollIndex < _fds.size(); ++pollIndex)
+	{
+		std::map<int, Client *>::iterator recipient =
+			_clients.find(_fds[pollIndex].fd);
+		if (recipient != _clients.end() && recipient->second->pendOutput())
+			_fds[pollIndex].events |= POLLOUT;
+	}	
 }
 
 void Server::SendData(int i)
