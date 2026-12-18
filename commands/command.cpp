@@ -147,6 +147,10 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 	channel->broadcast(msg);
 	reply(server, client, "353", names, "= " + channelName);
 	reply(server, client, "366", "End of /NAMES list", channelName);
+	if (channel->getTopic().size() != 0)
+		reply(server, client, "332", channel->getTopic(), channel->getName());
+	else 
+		reply(server, client, "331", "No topic is set", channel->getName());
 }
 
 void Privmsg::execute(Server &server, Client &client, const std::vector<std::string> &params) {
@@ -260,21 +264,21 @@ void Kick::execute(Server &server, Client &client, const std::vector<std::string
 
 void Invite::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
-	Channel *chan = server.get_channel(params[0]);
+	Channel *chan = server.get_channel(params[1]);
 	if (chan == NULL)
 		return;
 	if (!chan->hasClient(client))
 		return(reply(server, client, "442", "You're not on that channel", chan->getName()));
 	if (chan->getMode('i') == true && !chan->isOperator(client))
 		return(reply(server, client, "482", "You're not a channel operator", chan->getName()));
-	Client *cli = server.get_client(params[1]);
+	Client *cli = server.get_client(params[0]);
 	if (cli == NULL)
-		return(reply(server, client, "401", "No such nick", params[1]));
+		return(reply(server, client, "401", "No such nick", params[0]));
 	if(chan->hasClient(*cli))
-		return(reply(server, client, "443", "User is already on channel", params[1] + " " + params[0]));
+		return(reply(server, client, "443", "User is already on channel", params[0] + " " + params[1]));
 	chan->addInvClient(*cli);
-	cli->addOutput(makeMsg(client, params[1] + " " + params[0]));
-	reply(server, client, "341", params[1] + " " + params[0]);
+	cli->addOutput(makeMsg(client, params[0] + " " + params[1]));
+	reply(server, client, "341", params[0] + " " + params[1]);
 }
 
 bool Mode::needsArg(char flag, bool add)
