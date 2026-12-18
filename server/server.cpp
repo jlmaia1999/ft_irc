@@ -160,7 +160,6 @@ void Server::ReceiveNewData(int i)
 	while(cli->fullLine())
 	{
 		std::string line = cli->ft_getline();
-		std::cout << "Message from " << cli->getNickname() << ": " << line <<std::endl;
 		if (line.size() > 510)
 		{
 			reply(*cli, "417", "Input line was too long");

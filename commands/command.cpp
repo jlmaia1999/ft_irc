@@ -103,12 +103,7 @@ void User::execute(Server &server, Client &client, const std::vector<std::string
 	if (client.getIsRegistered())
 		return(reply(server, client, "462", "Client already registered"));
 	if(!client.getIsRegistered() && !client.getIsWelcome())
-	{
 		client.cmd_user(params[0], params[1], params[2]);
-		std::cout << "USER = " << client.getUsername() << std::endl;
-	}
-	else
-		std::cout << "User already set" << std::endl;
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
 	if (client.getIsRegistered())
@@ -140,15 +135,12 @@ void Join::execute(Server &server, Client &client, const std::vector<std::string
 		return(reply(server, client, "473", "Cannot join channel (+i)", channelName));
 	if (channel && channel->hasClient(client))
 		return ;
-	if (!channel) {
+	if (!channel)
 		channel = server.create_channel(channelName, client);
-		std::cout << "create channel" << std::endl;
-	}
 	else {
 		if (isInv)
 			channel->remInvClient(client);
 		channel->addClient(client, false);
-		std::cout << "joined channel" << std::endl;
 	}
 	std::string names = channel->getNames();
 	std::string msg = ":" + client.getFullname() + " JOIN " + channelName + "\r\n";
