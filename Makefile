@@ -24,4 +24,7 @@ fclean: clean
 
 re: fclean all
 
+run:
+	@./$(NAME) 8080 pass
+
 .PHONY: all clean fclean re
