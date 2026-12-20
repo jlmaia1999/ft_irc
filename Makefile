@@ -18,11 +18,15 @@ $(OBJ_DIR)/%.o: %.cpp
 
 clean:
 	@rm -rf $(OBJ_DIR)
+	@rm -f bot
 
 fclean: clean
 	@rm -f $(NAME)
 
 re: fclean all
+
+bot:
+	$(CXX) $(CXXFLAGS) CPP_bot.cpp -o bot
 
 run:
 	@./$(NAME) 8080 pass
