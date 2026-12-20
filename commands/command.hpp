@@ -121,6 +121,24 @@ class Invite : public Command
 		void execute(Server &server, Client &client, const std::vector<std::string>& params);
 };
 
+class Ping : public Command
+{
+	public:
+		Ping() : Command("PING", false, 1) {}
+	protected:
+		void execute(Server &server, Client &client,
+		const std::vector<std::string>& params);
+};
+
+class Who : public Command
+{
+public:
+	Who() : Command("WHO", true, 0) {}
+protected:
+	void execute(Server &server, Client &client,
+	const std::vector<std::string>& params);
+};
+
 class Mode : public Command
 {
 	public:

@@ -281,6 +281,12 @@ void Invite::execute(Server &server, Client &client, const std::vector<std::stri
 	reply(server, client, "341", params[0] + " " + params[1]);
 }
 
+void Ping::execute(Server &server, Client &client, const std::vector<std::string>& params)
+{
+	const std::string &token = params[0];
+	client.addOutput(":" + server.GetHostname() + " PONG " + server.GetHostname() + " :" + token + "\r\n");
+}
+
 bool Mode::needsArg(char flag, bool add)
 {
 	if (flag == 'o')

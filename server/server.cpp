@@ -20,6 +20,7 @@ Server::Server(int port, std::string password):
 	_commands["QUIT"] = new Quit();
 	_commands["KICK"] = new Kick();
 	_commands["INVITE"] = new Invite();
+	_commands["PING"] = new Ping();
 	_commands["MODE"] = new Mode();
 
 	time_t t = time(NULL);
