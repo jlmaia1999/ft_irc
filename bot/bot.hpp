@@ -24,11 +24,11 @@ class Bot
 	public:
 		Bot(std::string hostname, int port, std::string pass);
 		~Bot();
-		bool connectToServer();
+		void connectToServer();
 		bool sendLine(std::string msg);
 		void registerToServer();
 		void run();
 		void handle(IRCMessage &msg);
 		void onPrivmsg(IRCMessage &msg);
-		void say(const std::string &text);
+		void say(const std::string &target, const std::string &text);
 };
