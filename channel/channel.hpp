@@ -62,4 +62,5 @@ class Channel
 		void setKey(std::string key);
 		void setLimit(int limit);
 		void setOperator(bool set, Client &client);
+		std::vector<Client *> getClients() const;
 };

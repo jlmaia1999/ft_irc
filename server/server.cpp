@@ -22,6 +22,7 @@ Server::Server(int port, std::string password):
 	_commands["INVITE"] = new Invite();
 	_commands["PING"] = new Ping();
 	_commands["MODE"] = new Mode();
+	_commands["WHO"] = new Who();
 
 	time_t t = time(NULL);
 	_date = ctime(&t);
@@ -378,4 +379,17 @@ void Server::quitClient(Client &client, const std::string &reason) {
 			it++;
 	}
 	client.setIsQuit();
+}
+
+std::vector<Client *> Server::getClients()
+{
+    std::vector<Client *> result;
+
+    for (std::map<int, Client *>::iterator it = _clients.begin();
+        it != _clients.end(); ++it)
+    {
+        if (it->second)
+            result.push_back(it->second);
+    }
+    return result;
 }

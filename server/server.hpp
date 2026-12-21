@@ -54,6 +54,7 @@ class Server
 		// void shutdown();
 		std::string GetHostname();
 		Channel *create_channel(const std::string &name, Client &client);
+		std::vector<Client *> getClients();
 
 		static void SignalHandler(int signum);
 		void CloseFds();
