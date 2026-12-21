@@ -287,8 +287,7 @@ void Ping::execute(Server &server, Client &client, const std::vector<std::string
 	client.addOutput(":" + server.GetHostname() + " PONG " + server.GetHostname() + " :" + token + "\r\n");
 }
 
-void Who::execute(Server &server, Client &client,
-	const std::vector<std::string>& params)
+void Who::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {	
 	std::string mask;
 	if (!params.empty())
@@ -296,8 +295,7 @@ void Who::execute(Server &server, Client &client,
 
 	std::vector<Client *> users;
 
-	if (!mask.empty() &&
-		(mask[0] == '#' || mask[0] == '&'))
+	if (!mask.empty() && (mask[0] == '#' || mask[0] == '&'))
 	{
 		Channel *channel = server.get_channel(mask);
 		if (channel)
@@ -318,11 +316,8 @@ void Who::execute(Server &server, Client &client,
 	{
 		Client *target = users[i];
 		std::string channelName = "*";
-	
-		if (!mask.empty() &&
-			(mask[0] == '#' || mask[0] == '&'))
+		if (!mask.empty() && (mask[0] == '#' || mask[0] == '&'))
 			channelName = mask;
-	
 		std::string status = "H";
 		if (channelName != "*" )
 		{
@@ -330,10 +325,7 @@ void Who::execute(Server &server, Client &client,
 			if (channel && channel->isOperator(*target))
 				status += "@";
 		}
-	
-		client.addOutput(
-			":" + server.GetHostname()
-			+ " 352 " + client.getNickname()
+		client.addOutput(":" + server.GetHostname() + " 352 " + client.getNickname()
 			+ " " + channelName
 			+ " " + target->getUsername()
 			+ " " + target->getHostname()
@@ -342,12 +334,7 @@ void Who::execute(Server &server, Client &client,
 			+ " " + status
 			+ " :0 " + target->getRealname() + "\r\n");
 	}
-
-	client.addOutput(
-		":" + server.GetHostname()
-		+ " 315 " + client.getNickname()
-		+ " " + (mask.empty() ? "*" : mask)
-		+ " :End of /WHO list\r\n");
+	client.addOutput(":" + server.GetHostname() + " 315 " + client.getNickname() + " " + (mask.empty() ? "*" : mask) + " :End of /WHO list\r\n");
 }	
 
 bool Mode::needsArg(char flag, bool add)
