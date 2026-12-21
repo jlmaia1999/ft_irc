@@ -35,6 +35,34 @@ bool Bot::connectToServer()
 		return true;
 }
 
+bool Bot::sendLine(std::string msg)
+{
+	msg += "\r\n";
+	if(send(_fd, msg.c_str(), msg.size(), MSG_NOSIGNAL) == -1)
+		return (std::perror("send"), false);
+	return true;
+}
+
+void Bot::registerToServer()
+{
+	if (!sendLine("PASS pass"))
+		exit(EXIT_FAILURE);
+	if (!sendLine("NICK El_Manuel"))
+		exit(EXIT_FAILURE);
+	if (!sendLine("USER bot 0 *"))
+		exit(EXIT_FAILURE);
+}
+
+void Bot::playback()
+{
+	char buf[10000];
+	while (recv(_fd, buf, 10000, 0) > 0)
+	{
+		std::cout << buf << std::endl;
+	}
+	exit(EXIT_SUCCESS);
+}
+
 int main(int argc, char **argv)
 {
 	if (argc != 4)
@@ -44,5 +72,6 @@ int main(int argc, char **argv)
 	}
 	Bot Manuel(argv[1], atoi(argv[2]), argv[3]);
 	Manuel.connectToServer();
-
+	Manuel.registerToServer();
+	Manuel.playback();
 }

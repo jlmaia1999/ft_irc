@@ -24,4 +24,7 @@ class Bot
 		Bot(std::string hostname, int port, std::string pass);
 		~Bot();
 		bool connectToServer();
+		bool sendLine(std::string msg);
+		void registerToServer();
+		void playback();
 };
