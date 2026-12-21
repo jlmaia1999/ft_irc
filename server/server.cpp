@@ -240,6 +240,7 @@ void Server::RemoveData(int i)
 			{
 				channel->broadcast(":" + client->getFullname()
 					+ " QUIT :Client disconnected\r\n");
+				std::cout << "Client " << fd << " has disconnected." << std::endl;
 				channel->remClient(*client, *client, "Client disconnected");
 			}			
 			if (channel->isEmpty())

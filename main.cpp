@@ -15,16 +15,6 @@ int main(int argc, char **argv)
 	int port_num = 0;
 	port >> port_num;
 	std::cout << "Port: " << port_num << std::endl;
-	IRCMessage message;
-	std::string line = ":nick!user@host PRIVMSG #channel :Hello everyone\r\n";
-	if (parsing::parseLine(line, message)) {
-		std::cout << "Prefix: " << message.prefix << std::endl;
-		std::cout << "Command: " << message.command << std::endl;
-		for (std::vector<std::string>::size_type i = 0; i < message.params.size(); i++)
-			std::cout << "Param " << i << ": " << message.params[i] << std::endl;
-	}
-	else
-		std::cout << "Failed to parse line" << std::endl;
 	Server ser(port_num, argv[2]);
 	std::cout << "SERVER"<< std::endl;
 	try
