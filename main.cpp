@@ -25,7 +25,7 @@ int main(int argc, char **argv)
 		}
 		signal(SIGINT, Server::SignalHandler);
 		signal(SIGQUIT, Server::SignalHandler);
-		ser.ServerInit();
+		ser.run();
 	}
 	catch(const std::exception& e)
 	{
@@ -57,7 +57,7 @@ int main(int argc, char **argv)
 // 		}
 // 		signal(SIGINT, Server::SignalHandler);
 // 		signal(SIGQUIT, Server::SignalHandler);
-// 		ser.ServerInit();
+// 		ser.run();
 // 	}
 // 	catch(const std::exception& e)
 // 	{

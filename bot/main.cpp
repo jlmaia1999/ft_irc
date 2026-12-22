@@ -8,7 +8,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	Bot Manuel(argv[1], atoi(argv[2]), argv[3]);
-	Manuel.connectToServer();
-	Manuel.registerToServer();
+	signal(SIGINT, SIG_IGN);
+	signal(SIGQUIT, SIG_IGN);
 	Manuel.run();
 }

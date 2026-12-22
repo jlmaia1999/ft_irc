@@ -61,13 +61,13 @@ Bot::~Bot()
 		close(_fd);
 }
 
-void Bot::connectToServer() 
+bool Bot::connectToServer() 
 {
 		_fd = socket(AF_INET, SOCK_STREAM, 0);
 		if (_fd < 0) 
 		{ 
 			std::perror("socket"); 
-			std::exit(EXIT_FAILURE);
+			return false;
 		}
  
 		struct sockaddr_in addr;
@@ -76,12 +76,13 @@ void Bot::connectToServer()
 		addr.sin_port = htons(_port);
 		if (inet_pton(AF_INET, _hostname.c_str(), &addr.sin_addr) != 1) {
 			std::cerr << "Invalid address: " << _hostname << std::endl;
-			std::exit(EXIT_FAILURE);
+			return false;
 		}
 		if (connect(_fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0) {
 			std::perror("connect");
-			std::exit(EXIT_FAILURE);
+			return false;
 		}
+		return true;
 }
 
 bool Bot::sendLine(std::string msg)
@@ -92,19 +93,28 @@ bool Bot::sendLine(std::string msg)
 	return true;
 }
 
-void Bot::registerToServer()
+bool Bot::registerToServer()
 {
-	std::string passcmd = "PASS " + _pass;
+	std::string passcmd = "PASS bolona";
 	if (!sendLine(passcmd))
-		std::exit(EXIT_FAILURE);
+		return false;
 	if (!sendLine("NICK El_Manuel"))
-		std::exit(EXIT_FAILURE);
+		return false;
 	if (!sendLine("USER bot 0 * :bot"))
-		std::exit(EXIT_FAILURE);
+		return false;
+	return true;
 }
 
 void Bot::run()
 {
+	if (!connectToServer())
+		return;
+	if (!registerToServer())
+	{
+		std::cerr << "Failed to register to server" << std::endl;
+		return;
+	}
+
 	char buf[512];
 	while (1)
 	{
@@ -112,7 +122,7 @@ void Bot::run()
 		if (n_bytes <= 0)
 		{
 			std::cerr << "Disconnected from server" << std::endl;
-			std::exit(EXIT_FAILURE);
+			return;
 		}
 		_buffer.append(buf, static_cast<size_t>(n_bytes));
 		
@@ -126,7 +136,7 @@ void Bot::run()
 			if (parsing::parseLine(line, msg))
 			{
 				while (!line.empty() && (line[line.size() - 1] == '\n' || line[line.size() - 1] == '\r'))
-    				line.erase(line.size() - 1);
+					line.erase(line.size() - 1);
 				std::cout << "<< " << line << std::endl;
 				// std::cout << "prefix: " << msg.prefix << std::endl;
 				// std::cout << "cmd: " << msg.command << std::endl;
@@ -144,6 +154,14 @@ void Bot::handle(IRCMessage &msg)
 		sendLine("JOIN #general");
 	else if (msg.command == "PRIVMSG")
 		onPrivmsg(msg);
+	else if (msg.command == "INVITE")
+	{
+		if (msg.params.size() >= 2 && toLower(msg.params[0]) == "el_manuel")
+		{
+			std::cout << "Invited to " << msg.params[1] << std::endl;
+			sendLine("JOIN " + msg.params[1]);
+		}
+	}
 }
 
 void Bot::onPrivmsg(IRCMessage &msg)

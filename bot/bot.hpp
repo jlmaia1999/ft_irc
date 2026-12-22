@@ -24,9 +24,9 @@ class Bot
 	public:
 		Bot(std::string hostname, int port, std::string pass);
 		~Bot();
-		void connectToServer();
+		bool connectToServer();
 		bool sendLine(std::string msg);
-		void registerToServer();
+		bool registerToServer();
 		void run();
 		void handle(IRCMessage &msg);
 		void onPrivmsg(IRCMessage &msg);

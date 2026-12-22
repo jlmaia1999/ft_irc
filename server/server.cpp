@@ -42,7 +42,7 @@ Server::~Server()
 		close(_SocketFd);
 }
 
-void Server::ServerInit()
+void Server::run()
 {
 	_running = true;
 	ServerSocket();
