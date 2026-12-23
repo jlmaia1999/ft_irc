@@ -61,7 +61,7 @@ Bot::~Bot()
 		close(_fd);
 }
 
-bool Bot::connectToServer() 
+bool Bot::connectToServer()
 {
 		_fd = socket(AF_INET, SOCK_STREAM, 0);
 		if (_fd < 0) 
@@ -95,7 +95,7 @@ bool Bot::sendLine(std::string msg)
 
 bool Bot::registerToServer()
 {
-	std::string passcmd = "PASS bolona";
+	std::string passcmd = "PASS " + _pass;
 	if (!sendLine(passcmd))
 		return false;
 	if (!sendLine("NICK El_Manuel"))
