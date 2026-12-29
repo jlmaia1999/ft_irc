@@ -292,10 +292,22 @@ void Server::SendData(int i)
 			_fds[i].events &= ~POLLOUT;
 		return;
 	}
-	if (bytes == -1 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
-		return;
-	if (bytes == -1)
+	if (bytes == 0)
+	{
 		RemoveData(i);
+		return;
+	}
+	if (bytes == -1)
+	{
+		int socketError = 0;
+		socklen_t errorSize = sizeof(socketError);
+		if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &socketError, &errorSize) == -1 || socketError != 0)
+		{
+			RemoveData(i);
+			return;
+		}
+		return;
+	}
 }
 
 void Server::SignalHandler(int signum)
