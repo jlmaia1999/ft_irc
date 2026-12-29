@@ -384,13 +384,21 @@ void Server::quitClient(Client &client, const std::string &reason) {
 
 std::vector<Client *> Server::getClients()
 {
-    std::vector<Client *> result;
+	std::vector<Client *> result;
 
-    for (std::map<int, Client *>::iterator it = _clients.begin();
-        it != _clients.end(); ++it)
-    {
-        if (it->second)
-            result.push_back(it->second);
-    }
-    return result;
+	for (std::map<int, Client *>::iterator it = _clients.begin();
+		it != _clients.end(); ++it)
+	{
+		if (it->second)
+			result.push_back(it->second);
+	}
+	return result;
+}
+
+void Server::remove_channel_empty(const std::string &name) {
+	std::map<std::string, Channel *>::iterator it = _channels.find(name);
+	if (it != _channels.end() && it->second->isEmpty()) {
+		delete it->second;
+		_channels.erase(it);
+	}
 }

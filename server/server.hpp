@@ -64,5 +64,6 @@ class Server
 		void reply(Client &client, const std::string &code, const std::string &text, const std::string &arg = "");
 		std::string getDate() const;
 		void quitClient(Client &client, const std::string &reason);
+		void remove_channel_empty(const std::string &name);
 };
 

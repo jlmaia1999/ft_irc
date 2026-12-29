@@ -202,6 +202,7 @@ void Part::execute(Server &server, Client &client, const std::vector<std::string
 	message += "\r\n";
 	channel->broadcast(message);
 	channel->remClient(client, client, params.size() > 1 ? params[1] : "");
+	server.remove_channel_empty(channelName);
 }
 
 void Quit::execute(Server &server, Client &client, const std::vector<std::string> &params) {
@@ -260,6 +261,7 @@ void Kick::execute(Server &server, Client &client, const std::vector<std::string
 	else
 		chan->broadcast(makeMsg(client, params[0] + " " + params[1], params[2], true));
 	chan->remClient(client, *cli, params.size() > 1 ? params[1] : "");
+	server.remove_channel_empty(params[0]);
 }
 
 void Invite::execute(Server &server, Client &client, const std::vector<std::string>& params)
