@@ -159,12 +159,12 @@ void Channel::setOperator(bool set, Client &client)
 
 std::vector<Client *> Channel::getClients() const
 {
-    std::vector<Client *> result;
+	std::vector<Client *> result;
 
-    for (std::map<Client *, bool>::const_iterator it = _clients.begin();
-        it != _clients.end(); ++it)
-    {
-        result.push_back(it->first);
-    }
-    return result;
+	for (std::map<Client *, bool>::const_iterator it = _clients.begin();
+		it != _clients.end(); ++it)
+	{
+		result.push_back(it->first);
+	}
+	return result;
 }
