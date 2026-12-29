@@ -67,8 +67,6 @@ void Pass::execute(Server &server, Client &client, const std::vector<std::string
 
 void Nick::execute(Server &server, Client &client, const std::vector<std::string>& params)
 {
-	if (client.getIsRegistered())
-		return(reply(server, client, "462", "Client already registered"));
 	if (params.empty())
 		return(reply(server, client, "431", "No nickname given"));
 	const std::string &nickname = params[0];
@@ -84,13 +82,19 @@ void Nick::execute(Server &server, Client &client, const std::vector<std::string
 		return(reply(server, client, "432", "Erroneous nickname", nickname));
 	if (server.get_client(nickname) != NULL)
 		return(reply(server, client, "433", "Nickname is already in use", nickname));
-	if(!client.getIsRegistered())
+
+	const std::string oldFullname = client.getFullname();
+	client.cmd_nick(nickname);
+	if (client.getIsWelcome())
 	{
-		client.cmd_nick(nickname);
+		std::string message = ":" + oldFullname + " NICK :" + nickname + "\r\n";
+		server.broadcastNick(client, oldFullname, nickname);
+		return ;
 	}
+
 	if (client.getPasswordSet() && client.getSetNick() && client.getSetUser() && !client.getIsRegistered())
 		client.setIsRegistered();
-	if (client.getIsRegistered())
+	if (client.getIsRegistered() && !client.getIsWelcome())
 	{
 		client.setIsWelcome();
 		welcome_helper(server, client);

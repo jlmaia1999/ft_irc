@@ -65,5 +65,6 @@ class Server
 		std::string getDate() const;
 		void quitClient(Client &client, const std::string &reason);
 		void remove_channel_empty(const std::string &name);
+		void broadcastNick(Client &changingClient, const std::string &oldFullname, const std::string &newNickname);
 };
 

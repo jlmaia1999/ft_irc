@@ -38,6 +38,8 @@ void Client::cmd_nick(std::string nickname)
 {
 	_nickname = nickname;
 	_nickset = true;
+	if (_isWelcome)
+		_fullname = _nickname + "!" + _username + "@" + _hostname;	
 }
 
 void Client::cmd_user(std::string username, std::string hostname,std::string realname)

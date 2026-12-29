@@ -415,3 +415,30 @@ void Server::remove_channel_empty(const std::string &name) {
 		_channels.erase(it);
 	}
 }
+
+void Server::broadcastNick(Client &changingClient, const std::string &oldFullname, const std::string &newNickname)
+{
+	const std::string message = ":" + oldFullname + " NICK :" + newNickname + "\r\n";
+
+	changingClient.addOutput(message);
+
+	std::vector<Client *> clients = getClients();
+
+	for (size_t i = 0; i < clients.size(); ++i)
+	{
+		Client *other = clients[i];
+		if (other == &changingClient)
+			continue;
+
+		for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+		{
+			Channel *channel = it->second;
+
+			if (channel->hasClient(changingClient) && channel->hasClient(*other))
+			{
+				other->addOutput(message);
+				break;
+			}
+		}
+	}
+}
