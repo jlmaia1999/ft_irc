@@ -30,9 +30,7 @@ void Channel::addInvClient(Client &client)
 
 void Channel::remInvClient(Client &client)
 {
-	std::vector<Client *>::iterator it = std::find(_invited_clients.begin(), _invited_clients.end(), &client);
-	if (it != _invited_clients.end())
-		_invited_clients.erase(it);
+	_invited_clients.erase(std::remove(_invited_clients.begin(), _invited_clients.end(), &client), _invited_clients.end());
 }
 
 Client *Channel::getClient(const std::string &name) {

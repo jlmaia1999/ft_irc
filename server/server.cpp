@@ -159,7 +159,7 @@ void Server::ReceiveNewData(int i)
 		cli->clearInput();
 		return ;
 	}
-	while(cli->fullLine())
+	while(cli->fullLine() && !cli->getIsQuit())
 	{
 		std::string line = cli->ft_getline();
 		if (line.size() > 510)
@@ -236,6 +236,7 @@ void Server::RemoveData(int i)
 		while (channelIt != _channels.end())
 		{
 			Channel *channel = channelIt->second;
+			channel->remInvClient(*client);
 			if (channel->hasClient(*client))
 			{
 				channel->broadcast(":" + client->getFullname()

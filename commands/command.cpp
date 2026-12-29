@@ -513,6 +513,8 @@ void Mode::execute(Server &server, Client &client, const std::vector<std::string
 			}
 		}
 	}
+	if (modesapplied.empty())
+		return;
 	std::string out = makeMsg(client, chan->getName() + " " + modesapplied + " " + appliedArgs);
 	chan->broadcast(out);
 }
