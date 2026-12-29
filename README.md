@@ -1,5 +1,3 @@
-# ft_irc
-
 *This project has been created as part of the 42 curriculum by ddamiba, jomaia, mcardoso.*
 
 # ft_irc
