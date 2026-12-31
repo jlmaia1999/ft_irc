@@ -9,13 +9,15 @@ Channel::Channel(Server *server, Client &client, std::string name) : _name(name)
 	_modes['l'] = false;
 }
 
-void Channel::addClient(Client &client, bool isOp) {
+void Channel::addClient(Client &client, bool isOp)
+{
 	remInvClient(client);
 	if (!hasClient(client))
 		_clients[&client] = isOp;
 }
 
-void Channel::remClient(Client &op_client, Client &client, std::string why) {
+void Channel::remClient(Client &op_client, Client &client, std::string why)
+{
 	(void)op_client;
 	(void)why;
 	std::map<Client *, bool>::iterator it = _clients.find(&client);
@@ -33,14 +35,16 @@ void Channel::remInvClient(Client &client)
 	_invited_clients.erase(std::remove(_invited_clients.begin(), _invited_clients.end(), &client), _invited_clients.end());
 }
 
-Client *Channel::getClient(const std::string &name) {
+Client *Channel::getClient(const std::string &name)
+{
 	for (std::map<Client *, bool>::iterator it = _clients.begin(); it != _clients.end(); it++)
 		if (it->first->getNickname() == name)
 			return it->first;
 	return NULL;
 }
 
-void Channel::sendData(Client &client, std::string cmd, std::string msg) {
+void Channel::sendData(Client &client, std::string cmd, std::string msg)
+{
 	if (!hasClient(client))
 		return ;
 	std::string data = ":" + client.getFullname() + " " + cmd + " " + _name + " :" + msg + "\r\n";
@@ -49,30 +53,36 @@ void Channel::sendData(Client &client, std::string cmd, std::string msg) {
 			it->first->addOutput(data);
 }
 
-const std::string &Channel::getTopic() const {
+const std::string &Channel::getTopic() const
+{
 	return _topic;
 }
 
-void Channel::setTopic(std::string topic) {
+void Channel::setTopic(std::string topic)
+{
 	_topic = topic;
 }
 
-bool Channel::hasClient(Client &client) const {
+bool Channel::hasClient(Client &client) const
+{
 	return _clients.find(&client) != _clients.end();
 }
 
-bool Channel::isOperator(Client &client) const {
+bool Channel::isOperator(Client &client) const
+{
 	std::map<Client *, bool>::const_iterator it = _clients.find(&client);
 	if (it == _clients.end())
 		return false;
 	return it->second;
 }
 
-bool Channel::isInvited(Client &client) const {
+bool Channel::isInvited(Client &client) const
+{
 	return std::find(_invited_clients.begin(), _invited_clients.end(), &client) != _invited_clients.end();
 }
 
-bool Channel::isEmpty() const {
+bool Channel::isEmpty() const
+{
 	return _clients.empty();
 }
 

@@ -149,7 +149,7 @@ A quick reference of every supported command and its requirements. Arguments in 
 | Command | Usage | Requirements / Notes |
 |---------|-------|----------------------|
 | `PASS` | `PASS <password>` | Must match the password given to `./ircserv`, otherwise `464` is returned. Cannot be used once registered (`462`). |
-| `NICK` | `NICK <nickname>` | Must start with a letter or one of `[]\`_^{}\|` and contain only letters, digits, `-` or those special characters (`432` otherwise). Must be unique on the server (`433`). **Used during registration only**: it cannot be used to change nickname afterwards (`462`). |
+| `NICK` | `NICK <nickname>` | Must start with a letter or one of `[]\`_^{}\|` and contain only letters, digits, `-` or those special characters (`432` otherwise). Must be unique on the server (`433`). |
 | `USER` | `USER <username> <mode> <unused> [:<realname>]` | Needs at least three parameters. Cannot be used once registered (`462`). |
 | `QUIT` | `QUIT [:<message>]` | Not restricted to registered users. Disconnects from the server, optionally with a quit message (defaults to "Client Quit"). |
 
@@ -206,7 +206,7 @@ You can talk to it in a channel it is in, or by sending it a private message. It
 | `help` | The list of commands it can explain |
 | `help <command>` | The syntax and a short explanation of that command |
 
-Commands covered by `help`: `JOIN`, `PRIVMSG`, `PART`, `QUIT`, `TOPIC`, `KICK`, `INVITE`, `PING` and `WHO`. Matching is case-insensitive.
+Commands covered by `help`: `JOIN`, `PRIVMSG`, `PART`, `QUIT`, `TOPIC`, `KICK`, `INVITE`, `PING`, `WHO` and `MODE`. Matching is case-insensitive.
 
 **Inviting the bot to another channel**
 
@@ -229,7 +229,7 @@ The bot joins any channel it is invited to. Remember that on an invite-only chan
 - The server answers `PING` but does not send its own pings to clients, so idle connections are not timed out.
 - Messages longer than 512 bytes are rejected with `417`.
 - The server only supports plain TCP over IPv4 (no TLS).
-- The bot only accepts an IPv4 address as hostname, and its `help` does not cover `MODE`.
+- The bot only accepts an IPv4 address as hostname.
 
 ## Resources
 

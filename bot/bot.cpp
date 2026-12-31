@@ -48,6 +48,11 @@ static std::string helpFor(const std::string &cmd)
 	if (cmd == "who")
 		return "WHO [#channel|nick]: Lists the users matching the channel or nick (or everyone if empty), "
 			   "showing their username, host and nickname, with @ marking operators in a channel.";
+	if (cmd == "mode")
+		return "MODE <#channel> [+/-modes] [params]: Shows or changes channel modes (only operators can change them). "
+				"i: invite-only. t: only operators set the topic. k <key>: channel password. "
+				"o <nick>: give/take operator. l <number>: user limit. "
+				"-k and -l need no parameter. Example: MODE #general +kl secret 10";
 	return "";
 }
 
@@ -74,11 +79,13 @@ bool Bot::connectToServer()
 		std::memset(&addr, 0, sizeof(addr));
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(_port);
-		if (inet_pton(AF_INET, _hostname.c_str(), &addr.sin_addr) != 1) {
+		if (inet_pton(AF_INET, _hostname.c_str(), &addr.sin_addr) != 1)
+		{
 			std::cerr << "Invalid address: " << _hostname << std::endl;
 			return false;
 		}
-		if (connect(_fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0) {
+		if (connect(_fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0)
+		{
 			std::perror("connect");
 			return false;
 		}
@@ -138,8 +145,6 @@ void Bot::run()
 				while (!line.empty() && (line[line.size() - 1] == '\n' || line[line.size() - 1] == '\r'))
 					line.erase(line.size() - 1);
 				std::cout << "<< " << line << std::endl;
-				// std::cout << "prefix: " << msg.prefix << std::endl;
-				// std::cout << "cmd: " << msg.command << std::endl;
 				handle(msg);
 			}
 		}
@@ -190,7 +195,7 @@ void Bot::onPrivmsg(IRCMessage &msg)
 	iss >> word >> arg;
 	if (word == "help")
 	{
-		const std::string list = "JOIN, PRIVMSG, PART, QUIT, TOPIC, KICK, INVITE, PING, WHO";
+		const std::string list = "JOIN, PRIVMSG, PART, QUIT, TOPIC, KICK, INVITE, PING, WHO, MODE";
 		if (arg.empty())
 			say(replyTo, "Usage: help <command>. Commands: " + list);
 		else
